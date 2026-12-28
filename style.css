@@ -67,3 +67,4 @@ dt{font-size:15px;color:var(--sub)}dd{font-weight:700;font-size:20px;line-height
 .said{border-bottom:1px solid var(--line);padding:9px 0}.said small{display:block;font-size:15px;color:var(--sub)}.said p{font:700 21px/1.6 var(--m)}
 .leg i.num{display:inline-block;width:62px;text-align:left;font-style:normal;font-size:24px;color:var(--sun)}
 @media(min-width:700px){.rail{gap:0 12px}.sash{font-size:20px;height:168px}.hero h1{font-size:54px}.hero{height:450px}}
+.share{text-align:center}.share button{border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font:700 17px var(--g);padding:12px 22px}
