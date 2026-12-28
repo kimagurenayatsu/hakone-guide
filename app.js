@@ -1,0 +1,61 @@
+const {teams,players,sections,links}=window.D,E=window.ENTRY,$=document.getElementById('app');
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=t=>`--c:${t.col[0]};--e:${t.col[1]};--t:${t.col[2]}`;
+const cut=n=>n.replace(/大[学學]$/,'');
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
+const src=(...u)=>{u=[...new Set(u.filter(Boolean).flatMap(x=>x.split(/\s+/)))];return u.length?`<p class="src">出典：${u.map(x=>`<a href="${h(x)}" target="_blank" rel="noopener">${h(host(x))}</a>`).join('、')}</p>`:''};
+const rk=t=>/^\d+$/.test(t.rank)?`前回${t.rank}位`:/^\d+$/.test(t.yosen)?`予選${t.yosen}位`:'参考';
+const hira=s=>s.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,'').toLowerCase();
+const old=s=>s.replace(/[髙]/g,'高').replace(/[﨑]/g,'崎').replace(/[濵濱]/g,'浜').replace(/[邉邊]/g,'辺').replace(/[齋齊斎]/g,'斉').replace(/澤/g,'沢').replace(/𠮷/g,'吉').replace(/𣘺/g,'橋').replace(/國/g,'国').replace(/學/g,'学').replace(/廣/g,'広');
+const key=s=>old(hira(s));
+players.forEach(p=>{const t=teams[p.t];p.q=key(p.n+' '+p.k);p.tq=key(t.name+' '+t.alias)});
+// 当日変更を反映した、いまの区間
+const eff=name=>{const o={...(E.sections[name]||{})};E.changes.filter(c=>c.team===name).forEach(c=>{o[c.sec]=c.in});return o};
+const nowSec=p=>{const o=eff(teams[p.t].name);return Object.keys(o).find(k=>o[k]===p.n)};
+const chg=f=>{const c=E.changes.filter(f);return c.length?`<h3 class="grade">当日の変更</h3><ul class="list">${c.map(x=>`<li>${h(x.day)}　${h(cut(x.team))} ${h(x.sec)}<br>${h(x.out)} から <b>${h(x.in)}</b> へ</li>`).join('')}</ul>`:''};
+const said=s=>{const a=s.split(/。?(?=(?:^|(?<=。))[^。：]{2,22}：)/).map(x=>x.replace(/。$/,'').match(/^([^。：]{2,22})：([\s\S]+)$/)||[0,'',x.replace(/。$/,'')]);return a.map(x=>`<div class="said">${x[1]?`<small>${h(x[1].replace(/（要旨）$/,'')+(/（要旨）$/.test(x[1])?'（短くまとめています）':''))}</small>`:''}<p>${h(x[2])}</p></div>`).join('')};
+const row=(p,team)=>`<a class="row" href="#/p/${p.id}"><span><b>${h(p.n)}</b>${p.cap?'<i class="tag" style="font-style:normal">主将</i>':''}${nowSec(p)?`<i class="tag" style="font-style:normal;background:var(--sun)">${nowSec(p)}</i>`:''}<small>${team?h(cut(teams[p.t].name))+' ':''}${p.y}年 ${h(p.h)}</small></span><span class="num">${p.r[1]||'―'}<small>10000m</small></span></a>`;
+const fuji=`<svg viewBox="0 -26 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="330" cy="22" r="30" fill="#d3222f"/><path d="M106 224 236 104q9-8 18 0 9-6 18 2L414 224z" fill="#3d5f86"/><path d="M213 126 236 104q9-8 18 0 9-6 18 2l25 21-13-3-9 11-12-12-10 14-10-13-12 9-6-11z" fill="#fff"/><path d="M0 224v-34q60-26 128-10t140 8 122-10v46z" fill="#27435f"/><path d="M0 224v-16q90-14 200-4t190-6v26z" fill="#fffaf3"/></svg>`;
+function topPage(){
+ return `<header class="hero">${fuji}<div><h1>箱根駅伝<br>選手ガイド</h1></div></header><p class="to">箱根駅伝を心から愛する<br>母に送るサイト</p>
+ <form class="find" onsubmit="location.hash='#/search/'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" aria-label="選手や大学をさがす" placeholder="選手名、青学、駒大 など"><button>さがす</button></form>
+ <section><h2>第103回に出る21チーム</h2><p style="margin:-4px 0 12px">第103回東京箱根間往復大学駅伝競走（箱根駅伝）に出る全チームです。たすきを押すと、選手が見られます。</p><ul class="rail" style="padding:0">${teams.map(t=>{const n=cut(t.name);return `<li><a class="hang" href="#/t/${t.id}"><span class="sash${n.length>4?' l':''}" style="${st(t)}">${h(n)}</span><small>${rk(t)}</small></a></li>`}).join('')}</ul></section>
+ <section><h2>区間エントリー</h2>${E.announced?`<p>${h(E.updated)}に更新しました。大学か区間をえらぶと見られます。</p>${chg(()=>1)}`:'<p class="wait">12月29日の発表のあと、各大学のページに1区から10区までの選手がのります。</p>'}</section>`}
+function team(t){const ps=players.filter(p=>p.t===t.id),o=E.sections[t.name]&&eff(t.name);
+ const past=t.past.split(' / ').map(x=>x.match(/^第(\d+)回 (.+)$/)).filter(Boolean);
+ const f=[['監督',t.coach],['短い呼び方',t.short],['実況での呼び方',t.live],['チームの色',t.color],['出場',t.times&&t.times+'回目'],['優勝',t.wins&&t.wins+'回'],['最高順位',t.best&&t.best+'位'],['前回の往路',/^\d/.test(t.out)?t.out+'位':t.out],['前回の復路',/^\d/.test(t.back)?t.back+'位':t.back]].filter(x=>x[1]);
+ return `<header class="band"><a class="back" href="#/">‹ 大学をえらぶ</a><div class="sashw" style="${st(t)}"><h1>${h(t.name)}</h1></div></header>
+ <section style="padding-top:6px">${t.feat?`<p class="say" style="margin-bottom:8px">${h(t.feat)}</p>`:''}<dl class="facts">${f.map(x=>`<div><dt>${x[0]}</dt><dd>${h(x[1])}</dd></div>`).join('')}</dl>${t.color?'':'<p class="src">たすきの色は、出典を確認中のため仮の色です。</p>'}${src(t.src,t.ssrc,t.psrc)}</section>
+ <section><h2>過去5回の総合順位</h2><div class="past">${past.reverse().map(m=>{const r=m[2].match(/^(\d+)位/);return `<div><small>第${m[1]}回</small><b class="num ${r?'':'w'}">${r?r[1]:h(m[2].replace('出場',''))}</b></div>`}).join('')}</div>${src(t.psrc)}</section>
+ <section><h2>${o?'区間エントリー':'エントリー16人'}</h2>${o?Object.keys(o).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>{const p=ps.find(p=>p.n===o[k]);return `<a class="row leg" href="${p?'#/p/'+p.id:'#/t/'+t.id}"><span><i class="num">${k}</i><b>${h(o[k])}</b></span><span>${p?p.y+'年':''}</span></a>`}).join('')+chg(c=>c.team===t.name)+'<h2 style="margin-top:30px">エントリー16人</h2>':'<p class="wait">走る区間は12月29日の発表後にのせます。</p>'}${[4,3,2,1].map(y=>{const q=ps.filter(p=>p.y==y);return q.length?`<h3 class="grade">${y}年</h3>${q.map(p=>row(p)).join('')}`:''}).join('')}${src(ps[0].src)}</section>
+ <section><h2>公式ページ</h2><ul class="list">${[['大学の公式サイト',t.site],['駅伝部のページ',t.club]].filter(x=>x[1]).map(x=>`<li><a href="${h(x[1])}" target="_blank" rel="noopener">${x[0]}</a></li>`).join('')}</ul></section>`}
+function player(p){const t=teams[p.t],s=nowSec(p),hist=/^第/.test(p.e)?p.e.split(' / '):null;
+ return `<header class="pl"><a class="sash" href="#/t/${t.id}" style="${st(t)}">${h(cut(t.name))}</a><div><p class="k">${h(p.k)}</p><h1>${h(p.n)}</h1><p>${p.y}年${p.role||p.cap?`<i class="tag" style="font-style:normal">${h(p.role||'主将')}</i>`:''}<br>${h(p.f)}学部<br>${h(p.h)}${/[)）]$/.test(p.h)?'':'高校'}出身${p.from_?`（${h(p.from_)}）`:''}<br>${p.a}歳（1月3日時点）</p></div></header>
+ <section><h2>自己ベスト</h2><div class="pb">${['5000m','10000m','ハーフ'].map((n,i)=>`<div><small>${n}</small><b class="num">${p.r[i]||'―'}</b></div>`).join('')}</div>${src(p.src)}</section>
+ ${p.ep?`<section><h2>この選手のこと</h2>${said(p.ep)}${src(p.esrc)}</section>`:''}
+ <section><h2>今回の区間</h2>${s?`<p class="big"><b class="num">${s}</b><a href="#/sec/${parseInt(s)}">コースを見る</a></p>`:`<p class="wait">${E.announced?'区間エントリーには入っていません。当日の変更で走ることがあります。':'12月29日の発表後にのせます。'}</p>`}</section>
+ <section><h2>箱根のあしあと</h2>${hist?`<ul class="list">${hist.map(x=>`<li>${h(x)}</li>`).join('')}</ul>${src('https://www.hakone-ekiden.jp/record/')}`:`<p>${p.e==='なし'?'これまでの出場はありません。':h(p.e)||'確認中です。'}</p>`}</section>
+ ${p.res?`<section><h2>ほかの記録</h2><ul class="list">${p.res.split(' / ').map(x=>`<li>${h(x.replace(/^自己ベスト：/,''))}</li>`).join('')}</ul>${src(p.esrc)}</section>`:''}`}
+const km=[21.3,23.1,21.4,20.9,20.8],pt=[[0,4],[17,4],[21.3,6],[34,14],[36.5,52],[40,24],[44.4,58],[54,10],[65.8,6],[80,16],[86.7,34],[92,110],[97,420],[102.9,874],[106,735],[107.5,725]];
+function prof(n){const X=k=>k/107.5*390,Y=m=>126-m*.105-(m>0?4:0);const i=n>5?10-n:n-1;let a=0;for(let j=0;j<i;j++)a+=km[j];const b=a+km[i];
+ const at=k=>{for(let j=1;j<pt.length;j++)if(k<=pt[j][0]){const[p,q]=[pt[j-1],pt[j]];return p[1]+(q[1]-p[1])*(k-p[0])/(q[0]-p[0])}return 725};
+ const path=(s,e)=>`M${X(s)} 150V${Y(at(s))}`+pt.filter(p=>p[0]>s&&p[0]<e).map(p=>`L${X(p[0])} ${Y(p[1])}`).join('')+`L${X(e)} ${Y(at(e))}V150z`;
+ return `<svg viewBox="0 0 390 150" role="img" aria-label="大手町から芦ノ湖までの高低差の図"><path d="${path(0,107.5)}" fill="#27435f"/><path d="${path(a,b)}" fill="#d3222f"/><g font-family="Zen Kaku Gothic New" font-weight="700" font-size="12" fill="#14202f"><text x="8" y="104">大手町</text><text x="382" y="22" text-anchor="end">芦ノ湖</text></g></svg>`}
+function sec(n){const s=sections[n-1],ex=players.map(p=>[p,(p.e||'').split(' / ').filter(x=>x.includes(` ${n}区 `))]).filter(x=>x[1].length);
+ const go=teams.map(t=>[t,eff(t.name)[n+'区']]).filter(x=>x[1]);
+ return `<header class="prof"><h1>${n}区</h1>${prof(n)}<p class="note">高さはイメージです。復路はこの道を戻ります。</p></header><div class="pick">${sections.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1==n?'aria-current="page"':''} aria-label="${i+1}区">${i+1}</a>`).join('')}</div>
+ <section><p class="big"><b class="num">${s.km}</b><span>${s.way}</span></p><ul class="list" style="margin-top:10px">${[s.feat,s.see].filter(Boolean).map(x=>`<li>${h(x)}</li>`).join('')}</ul><dl class="facts" style="grid-template-columns:1fr"><div><dt>歴代1位の記録</dt><dd>${h(s.rec)}</dd></div></dl>${src(s.src)}</section>
+ <section><h2>今回この区間を走る選手</h2>${go.length?go.map(x=>{const p=players.find(p=>p.t===x[0].id&&p.n===x[1]);return p?row(p,1):''}).join(''):'<p class="wait">12月29日の発表後にのせます。</p>'}${chg(c=>c.sec===n+'区')}</section>
+ ${ex.length?`<section><h2>${n}区を走ったことがある選手</h2>${ex.map(([p,x])=>`<a class="row" href="#/p/${p.id}"><span><b>${h(p.n)}</b><small>${h(cut(teams[p.t].name))} ${p.y}年</small></span><span class="num" style="font-size:16px">${x.map(y=>h(y.replace(` ${n}区`,''))).join('<br>')}</span></a>`).join('')}${src('https://www.hakone-ekiden.jp/record/')}</section>`:''}`}
+function search(q){return `<section><h1 style="font-size:30px;margin-bottom:14px">さがす</h1><div class="find" style="margin:0"><input id="q" type="search" value="${h(q)}" aria-label="選手や大学をさがす" placeholder="選手名、青学 など"></div><div id="res" style="margin-top:14px"></div></section>`}
+function hits(q){const k=key(q),r=document.getElementById('res');if(!k){r.innerHTML='<p>名前はひらがなでもさがせます。大学は短い呼び方でもさがせます。</p>';return}
+ const ts=teams.filter(t=>key(t.name+' '+t.alias).includes(k)),ps=players.filter(p=>p.q.includes(k));
+ r.innerHTML=(ts.map(t=>`<a class="row" href="#/t/${t.id}"><span><b>${h(t.name)}</b><small>${rk(t)}</small></span></a>`).join('')+ps.slice(0,60).map(p=>row(p,1)).join(''))||'<p>見つかりませんでした。名字だけでもさがせます。</p>'}
+function linkp(){const g=[...new Set(links.map(l=>l.kind))];return `<section><h1 style="font-size:30px">リンク集</h1></section>${g.map(k=>`<section><h2>${h(k)}</h2><ul class="list">${links.filter(l=>l.kind===k).map(l=>`<li><a href="${h(l.url)}" target="_blank" rel="noopener">${h(l.name)}</a></li>`).join('')}</ul></section>`).join('')}<section><h2>各大学</h2><ul class="list">${teams.map(t=>`<li><b>${h(t.name)}</b><br><a href="${h(t.site)}" target="_blank" rel="noopener">公式サイト</a>${t.club?`　<a href="${h(t.club)}" target="_blank" rel="noopener">駅伝部</a>`:''}</li>`).join('')}</ul></section>`}
+function go(){const [,p,a]=location.hash.split('/'),v=a&&decodeURIComponent(a);let c='top';
+ if(p==='t'&&teams[v])$.innerHTML=team(teams[v]);else if(p==='p'&&players[v])$.innerHTML=player(players[v]);
+ else if(p==='sec'){c='sec';$.innerHTML=sec(Math.min(10,Math.max(1,+v||1)))}
+ else if(p==='search'){c='search';$.innerHTML=search(v||'');const q=document.getElementById('q');q.oninput=()=>hits(q.value);hits(q.value)}
+ else if(p==='links'){c='links';$.innerHTML=linkp()}else $.innerHTML=topPage();
+ document.querySelectorAll('.tab a').forEach(x=>x.dataset.p===c?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);const H=$.querySelector('h1');document.title=(c==='top'&&!p?'':(H&&p?H.innerText.replace(/\s+/g,' ')+'｜':''))+'箱根駅伝選手ガイド'}
+addEventListener('hashchange',go);go();
