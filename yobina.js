@@ -4,7 +4,7 @@ const WIKI='https://ja.wikipedia.org/wiki/',NUM='https://number.bunshun.jp/artic
 window.YOBINA=[
  {n:'山の名探偵',k:'やまのめいたんてい',who:'工藤慎作',now:['工藤 慎作'],t:'早稲田大学。山上りの5区で活躍してきた',s:['https://www.waseda.jp/inst/weekly/feature/2026/12/14/150295/',NUM+'868819']},
  {n:'令和の三羽烏',k:'れいわのさんばがらす 令和の三羽ガラス 令和の三羽カラス 令和の早稲田三羽烏 令和の早大三羽烏',who:'本田桜二郎 増子陽太 新妻遼己',now:['本田 桜二郎','増子 陽太','新妻 遼己'],t:'早稲田大学の1年生3人。1990年代の「早大三羽烏」になぞらえた呼び名',s:[NUM+'873084']},
- {n:'鉄人',k:'てつじん',who:'平井翼',now:['平井 翼'],t:'専修大学の仲間からの呼び名。長い区間も嫌な顔ひとつせず引き受ける',s:["https://number.bunshun.jp/articles/-/872976", "https://www.ygu.ac.jp/sport/long-ekiden/result/612/"]},
+ {n:'鉄人',k:'てつじん',who:'平井翼',now:['平井 翼'],t:'山梨学院大学の仲間からの呼び名。長い区間も嫌な顔ひとつせず引き受ける',s:["https://number.bunshun.jp/articles/-/872976", "https://www.ygu.ac.jp/sport/long-ekiden/result/612/"]},
  {n:'双子の松山兄弟',k:'ふたごのまつやまきょうだい',who:'松山優太 松山唯人',now:['松山 優太','松山 唯人'],t:'東海大学の2年生。兄が優太選手、弟が唯人選手',s:['https://www.u-tokai.ac.jp/campus-life/daigakuekiden/']},
  {n:'双子の山口兄弟',k:'ふたごのやまぐちきょうだい',who:'山口聡太 山口彰太',now:['山口 聡太','山口 彰太'],t:'日本大学の4年生。兄が聡太選手、弟が彰太選手',s:['https://sports.yahoo.co.jp/official/detail/2026122200108-spnaviow']},
  {n:'初代・山の神',k:'しょだいやまのかみ 元祖山の神',who:'今井正人 いまいまさと',t:'今井正人さん（順天堂大学）。第81回から第83回まで、3年続けて5区の区間賞をとった',s:[WIKI+'%E4%BB%8A%E4%BA%95%E6%AD%A3%E4%BA%BA']},
