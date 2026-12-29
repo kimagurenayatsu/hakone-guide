@@ -8,7 +8,11 @@ const rk=t=>/^\d+$/.test(t.rank)?`前回${t.rank}位`:/^\d+$/.test(t.yosen)?`予
 const hira=s=>s.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,'').toLowerCase();
 const old=s=>s.replace(/[髙]/g,'高').replace(/[﨑]/g,'崎').replace(/[濵濱]/g,'浜').replace(/[邉邊]/g,'辺').replace(/[齋齊斎]/g,'斉').replace(/澤/g,'沢').replace(/𠮷/g,'吉').replace(/𣘺/g,'橋').replace(/國/g,'国').replace(/學/g,'学').replace(/廣/g,'広');
 const key=s=>old(hira(s));
-players.forEach(p=>{const t=teams[p.t];p.q=key(p.n+' '+p.k);p.tq=key(t.name+' '+t.alias)});
+players.forEach(p=>{const t=teams[p.t];p.q=key(p.n+' '+p.k+' '+((p.ep||'').match(/呼び名：([^。]*)/)||['',''])[1]);p.tq=key(t.name+' '+t.alias)});
+// 呼び名は「・」や空白のちがいがあっても見つかるようにする
+const ykey=x=>key(x).replace(/[・･「」『』“”"、,]/g,'');
+YOBINA.forEach(y=>y.q=[y.n,...y.k.split(' '),...y.who.split(' ')].map(ykey));
+const nick=y=>`<div class="nick"><small>呼び名</small><b>${h(y.n)}</b><p>${h(y.t)}</p>${(y.now||[]).map(n=>row(players.find(p=>key(p.n)===key(n)),1)).join('')}${src(...y.s)}</div>`;
 // 当日変更を反映した、いまの区間
 const eff=name=>{const o={...(E.sections[name]||{})};E.changes.filter(c=>c.team===name).forEach(c=>{o[c.sec]=c.in});return o};
 const nowSec=p=>{const o=eff(teams[p.t].name);return Object.keys(o).find(k=>o[k]===p.n)};
@@ -50,9 +54,9 @@ function sec(n){const s=sections[n-1],ex=players.map(p=>[p,(p.e||'').split(' / '
  <section><h2>今回この区間を走る選手</h2>${go.length?go.map(x=>{const p=players.find(p=>p.t===x[0].id&&p.n===x[1]);return p?row(p,1):''}).join(''):'<p class="wait">12月29日の発表後にのせます。</p>'}${chg(c=>c.sec===n+'区')}</section>
  ${ex.length?`<section><h2>${n}区を走ったことがある選手</h2>${ex.map(([p,x])=>`<a class="row" href="#/p/${p.id}"><span><b>${h(p.n)}</b><small>${h(cut(teams[p.t].name))} ${p.y}年</small></span><span class="num" style="font-size:16px">${x.map(y=>h(y.replace(` ${n}区`,''))).join('<br>')}</span></a>`).join('')}${src('https://www.hakone-ekiden.jp/record/')}</section>`:''}`}
 function search(q){return `<section><h1 style="font-size:30px;margin-bottom:14px">さがす</h1><div class="find" style="margin:0"><input id="q" type="search" value="${h(q)}" aria-label="選手や大学をさがす" placeholder="選手名、青学 など"></div><div id="res" style="margin-top:14px"></div></section>`}
-function hits(q){const k=key(q),r=document.getElementById('res');if(!k){r.innerHTML='<p>名前はひらがなでもさがせます。大学は短い呼び方でもさがせます。</p>';return}
- const ts=teams.filter(t=>key(t.name+' '+t.alias).includes(k)),ps=players.filter(p=>p.q.includes(k));
- r.innerHTML=(ts.map(t=>`<a class="row" href="#/t/${t.id}"><span><b>${h(t.name)}</b><small>${rk(t)}</small></span></a>`).join('')+ps.slice(0,60).map(p=>row(p,1)).join(''))||'<p>見つかりませんでした。名字だけでもさがせます。</p>'}
+function hits(q){const k=key(q),r=document.getElementById('res');if(!k){r.innerHTML='<p>名前はひらがなでもさがせます。大学は短い呼び方でも、選手は「山の神」「三羽烏」のような呼び名でもさがせます。</p>';return}
+ const ts=teams.filter(t=>key(t.name+' '+t.alias).includes(k)),yk=ykey(q),ys=yk.length>1?YOBINA.filter(y=>y.q.some(x=>x.includes(yk))):[],seen=ys.flatMap(y=>(y.now||[]).map(key)),ps=players.filter(p=>p.q.includes(k)&&!seen.includes(key(p.n)));
+ r.innerHTML=(ts.map(t=>`<a class="row" href="#/t/${t.id}"><span><b>${h(t.name)}</b><small>${rk(t)}</small></span></a>`).join('')+ys.map(nick).join('')+ps.slice(0,60).map(p=>row(p,1)).join(''))||'<p>見つかりませんでした。名字だけでもさがせます。</p>'}
 function linkp(){const g=[...new Set(links.map(l=>l.kind))];return `<section><h1 style="font-size:30px">リンク集</h1></section>${g.map(k=>`<section><h2>${h(k)}</h2><ul class="list">${links.filter(l=>l.kind===k).map(l=>`<li><a href="${h(l.url)}" target="_blank" rel="noopener">${h(l.name)}</a></li>`).join('')}</ul></section>`).join('')}<section><h2>各大学</h2><ul class="list">${teams.map(t=>`<li><b>${h(t.name)}</b><br><a href="${h(t.site)}" target="_blank" rel="noopener">公式サイト</a>${t.club?`　<a href="${h(t.club)}" target="_blank" rel="noopener">駅伝部</a>`:''}</li>`).join('')}</ul></section>`}
 function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&decodeURIComponent(a)}catch{}
  const id=/^\d+$/.test(v)?v:-1;
