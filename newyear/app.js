@@ -35,12 +35,12 @@ function topPage(){return `<header class="hero">${sun}<div><h1>ニューイヤ�
  <section><p class="wait">${h(UPDATED)}当日の変更で、走る選手が変わることがあります。</p>${chg(()=>1)}</section>
  <section><h2>出場する37チーム</h2><ul class="teams">${T.map((t,i)=>`<li><a href="#/t/${i}"><b>${h(t.n)}</b><small>箱根経験者 ${t.ps.filter(p=>p.k.length).length}人</small></a></li>`).join('')}</ul>${src(sT,sH,sZ,sI)}</section>
  <section class="share"><button type="button" onclick="share(this)">このサイトを共有する</button></section>
- ${banner}
- <section><h2>リンク集</h2>${LINKS.map(([k,a])=>`<h3 class="grade">${k}</h3><ul class="list">${a.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul>`).join('')}</section>`}
+ ${banner}`}
 const banner=`<a class="bnr" href="../"><svg viewBox="0 0 390 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="358" cy="24" r="16" fill="#d3222f"/><g transform="translate(76 26) scale(.8)"><path d="M196 120l72-68q6-5 12 0 6-4 12 1l78 67z" fill="#3d5f86"/><path d="M252 67l16-15q6-5 12 0 6-4 12 1l16 14-9-2-6 7-8-8-7 9-7-8-8 6-4-7z" fill="#fff"/></g><path d="M-900 120v-8q1000-14 1300-6v14z" fill="#27435f"/></svg><span><small>1月2日・3日は箱根駅伝</small><b>箱根駅伝選手ガイド</b><i>21チーム、336人を紹介 ›</i></span></a>`;
 const LINKS=[['大会',[['ニューイヤー駅伝 公式サイト（TBS）','https://www.tbs.co.jp/newyearekiden/'],['TBS陸上の公式X（@athleteboo）','https://x.com/athleteboo'],['日本実業団陸上競技連合','http://www.jita-trackfield.jp/'],['区間エントリーの記事（TBS NEWS DIG）',TBS]]],
 ['大学駅伝の記録',[['箱根駅伝 公式サイト',HAK],['全日本大学駅伝 公式サイト','https://daigaku-ekiden.com/'],['出雲駅伝 公式サイト',IZU]]],
 ['きまぐれなやつ',[['動画「箱根を沸かせた9人、元日はどこを走る？」','https://youtube.com/shorts/nayhpVDM4rU'],['動画「我が母の注目選手たち！」','https://youtube.com/shorts/7nCLJMwfw9o'],['YouTubeチャンネル','https://www.youtube.com/@kimagurenayatsu'],['X（@kimagurena82）','https://x.com/kimagurena82']]]];
+const linkPage=()=>`<section><h1 style="font-size:30px">リンク集</h1></section>${LINKS.map(([k,a])=>`<section><h2>${k}</h2><ul class="list">${a.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul></section>`).join('')}`;
 async function share(b){const url='https://kimagurenayatsu.github.io/hakone-guide/newyear/';try{if(navigator.share)await navigator.share({title:'ニューイヤー駅伝選手ガイド',url});else{await navigator.clipboard.writeText(url);b.textContent='リンクをコピーしました'}}catch(e){if(e.name!=='AbortError')b.textContent=url}}
 function team(t){const r=t.ps.filter(p=>p.s).sort((a,b)=>a.s-b.s),s=t.ps.filter(p=>!p.s);
  return `<header class="band"><a class="back" href="#/">‹ チームをえらぶ</a><h1>${h(t.n)}</h1><p>${h(t.note)}</p>${favBtn(tid(t))}</header>
@@ -74,6 +74,7 @@ const on=()=>F.r.length||F.u||F.s||F.m;
 const match=p=>{const ok=x=>(!F.u||x[3]===F.u)&&(!F.s||x[1]===F.s)&&(!F.m||x[2]&&x[2]<=F.m),has=k=>p[k].some(ok);return F.r.length?F.r.every(has):RACE.some(r=>has(r[0]))};
 const opt=(v,t,c)=>`<option value="${h(v)}"${v===c?' selected':''}>${h(t)}</option>`;
 function search(){return `<section><h1 style="font-size:30px;margin-bottom:14px">さがす</h1><div class="find" style="margin:0"><input id="q" type="search" value="${h(F.q)}" aria-label="選手やチームをさがす" placeholder="選手名、チーム、大学"></div>
+ <p class="more" style="padding:12px 0 0"><a href="#/univ">大学の一覧から選ぶ ›</a></p>
  <div class="flt"><h2>大学時代の記録でしぼる</h2><div class="chips" role="group" aria-label="走った大会">${RACE.map(r=>`<label><input type="checkbox" value="${r[0]}"${F.r.includes(r[0])?' checked':''}><span>${r[1]}</span></label>`).join('')}</div>
  <div class="sels"><label>大学<select id="fu">${opt('','すべて',F.u)}${U.map(u=>opt(u[0],u[0],F.u)).join('')}</select></label><label>走った区<select id="fs">${opt(0,'すべて',F.s)}${[...Array(10)].map((_,i)=>opt(i+1,i+1+'区',F.s)).join('')}</select></label><label>区間順位<select id="fm">${[[0,'すべて'],[1,'1位'],[3,'3位以内'],[10,'10位以内']].map(x=>opt(...x,F.m)).join('')}</select></label></div>
  <button type="button" id="fc">しぼり込みを消す</button></div><p id="cnt" role="status"></p><div id="res"></div></section>`}
@@ -99,7 +100,8 @@ function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&dec
  if(p==='t'&&T[id])$.innerHTML=team(T[id]);else if(p==='p'&&P[id])$.innerHTML=player(P[id]);
  else if(p==='sec'){c='sec';$.innerHTML=sec(Math.min(7,Math.max(1,id)))}
  else if(p==='live'){c='live';$.innerHTML=livePage(LIVE)}
- else if(p==='univ'){c='univ';$.innerHTML=univ(id)}
+ else if(p==='links'){c='links';$.innerHTML=linkPage()}
+ else if(p==='univ'){c='search';$.innerHTML=univ(id)}
  else if(p==='search'){c='search';if(v){Object.assign(F,{q:v,r:[],u:'',s:0,m:0,y:0});history.replaceState(null,'','#/search')}$.innerHTML=search();bind()}
  else $.innerHTML=topPage();
  document.querySelectorAll('.tab a').forEach(x=>x.dataset.p===c?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,c==='search'?F.y:0);
