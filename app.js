@@ -27,6 +27,7 @@ const row=(p,team)=>`<a class="row" href="#/p/${p.id}"><span><b>${h(p.n)}</b>${f
 const fuji=`<svg viewBox="0 -26 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="330" cy="22" r="30" fill="#d3222f"/><path d="M106 224 236 104q9-8 18 0 9-6 18 2L414 224z" fill="#3d5f86"/><path d="M213 126 236 104q9-8 18 0 9-6 18 2l25 21-13-3-9 11-12-12-10 14-10-13-12 9-6-11z" fill="#fff"/><path d="M0 224v-34q60-26 128-10t140 8 122-10v46z" fill="#27435f"/><path d="M0 224v-16q90-14 200-4t190-6v26z" fill="#fffaf3"/></svg>`;
 function topPage(){
  return `<header class="hero">${fuji}<div><h1>箱根駅伝<br>選手ガイド</h1></div></header><p class="to">箱根駅伝を心から愛する<br>母に贈るサイト</p>
+ ${liveLink}
  <form class="find" onsubmit="location.hash='#/search/'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" aria-label="選手や大学をさがす" placeholder="選手名、青学、駒大 など"><button>さがす</button></form>
  ${favs()}
  <section><h2>第103回に出る21チーム</h2><p style="margin:-4px 0 12px">第103回東京箱根間往復大学駅伝競走（箱根駅伝）に出る全チームです。たすきを押すと、選手が見られます。</p><ul class="rail" style="padding:0">${teams.map(t=>{const n=cut(t.name);return `<li><a class="hang" href="#/t/${t.id}"><span class="sash${n.length>4?' l':''}" style="${st(t)}">${h(n)}</span><small>${rk(t)}</small></a></li>`}).join('')}</ul></section>
@@ -68,11 +69,18 @@ function hits(q){const k=key(q),r=document.getElementById('res');if(!k){r.innerH
  r.innerHTML=(ts.map(t=>`<a class="row" href="#/t/${t.id}"><span><b>${h(t.name)}</b><small>${rk(t)}</small></span></a>`).join('')+ys.map(nick).join('')+ps.slice(0,60).map(p=>row(p,1)).join(''))||'<p>見つかりませんでした。名字だけでもさがせます。</p>'}
 const more=[['中継','日本テレビ 箱根駅伝のX（@hakone_ntv）','https://x.com/hakone_ntv'],['きまぐれなやつ','動画「全21チーム紹介」','https://youtu.be/wXbhKXuaET8'],['きまぐれなやつ','動画「区間エントリー 1区から10区」','https://youtu.be/I5RPBbFfDrc'],['きまぐれなやつ','動画「当日変更の予想」','https://youtu.be/1_6X8LVc0i8'],['きまぐれなやつ','YouTubeチャンネル','https://www.youtube.com/@kimagurenayatsu'],['きまぐれなやつ','X（@kimagurena82）','https://x.com/kimagurena82']].map(([kind,name,url])=>({kind,name,url}));
 function linkp(){const links=[...window.D.links,...more],g=[...new Set(links.map(l=>l.kind))];return `<section><h1 style="font-size:30px">リンク集</h1></section>${g.map(k=>`<section><h2>${h(k)}</h2><ul class="list">${links.filter(l=>l.kind===k).map(l=>`<li><a href="${h(l.url)}" target="_blank" rel="noopener">${h(l.name)}</a></li>`).join('')}</ul></section>`).join('')}<section><h2>各大学</h2><ul class="list">${teams.map(t=>`<li><b>${h(t.name)}</b><br><a href="${h(t.site)}" target="_blank" rel="noopener">公式サイト</a>${t.club?`　<a href="${h(t.club)}" target="_blank" rel="noopener">駅伝部</a>`:''}</li>`).join('')}</ul></section>`}
+const LIVE={days:[{name:'往路',at:'2027-01-02T08:00+09:00',end:'芦ノ湖',legs:[[1,'9:00'],[2,'10:05'],[3,'11:05'],[4,'12:05'],[5,'13:20']]},{name:'復路',at:'2027-01-03T08:00+09:00',end:'大手町',legs:[[6,'9:00'],[7,'10:00'],[8,'11:05'],[9,'12:10'],[10,'13:20']]}],
+ go:[['読売新聞の速報','箱根駅伝公式サイトが、速報として案内しているページ','https://www.yomiuri.co.jp/hakone-ekiden/'],['日本テレビ 箱根駅伝','中継する日本テレビの公式サイト','https://www.ntv.co.jp/hakone/'],['日本テレビ 箱根駅伝のX','@hakone_ntv','https://x.com/hakone_ntv'],['箱根駅伝 公式サイト','関東学生陸上競技連盟など','https://www.hakone-ekiden.jp/']],
+ note:`第102回（2026年）の区間成績から計算し、5分きざみにしています。出典：<a href="https://www.hakone-ekiden.jp/record/" target="_blank" rel="noopener">箱根駅伝公式サイト</a>`,
+ rows:n=>runs(n).map(p=>row(p,1)).join('')};
+LIVE.days.forEach(d=>d.legs.forEach(l=>l.push(`${sections[l[0]-1].way} ${sections[l[0]-1].km}`)));
+const runs=n=>teams.map(t=>players.find(p=>p.t===t.id&&p.n===eff(t.name)[n+'区'])).filter(Boolean);
 function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&decodeURIComponent(a)}catch{}
  const id=/^\d+$/.test(v)?v:-1;
  if(p==='t'&&teams[id])$.innerHTML=team(teams[id]);else if(p==='p'&&players[id])$.innerHTML=player(players[id]);
  else if(p==='sec'){c='sec';$.innerHTML=sec(Math.min(10,Math.max(1,+v||1)))}
  else if(p==='search'){c='search';$.innerHTML=search(v||'');const q=document.getElementById('q');q.oninput=()=>hits(q.value);hits(q.value)}
+ else if(p==='live'){c='live';$.innerHTML=livePage(LIVE)}
  else if(p==='links'){c='links';$.innerHTML=linkp()}else $.innerHTML=topPage();
  document.querySelectorAll('.tab a').forEach(x=>x.dataset.p===c?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);const H=$.querySelector('h1');document.title=(c==='top'&&!/^[tp]$/.test(p)||$.querySelector('.hero')?'':(H&&p?H.innerText.replace(/\s+/g,' ')+'｜':''))+'箱根駅伝選手ガイド'}
-addEventListener('hashchange',go);go();
+addEventListener('hashchange',go);go();liveWatch(LIVE,go);

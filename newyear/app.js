@@ -26,6 +26,7 @@ const sun=`<svg viewBox="0 -26 390 250" preserveAspectRatio="xMidYMax slice" ari
 const n1=P.filter(p=>p.k.length).length;
 function topPage(){return `<header class="hero">${sun}<div><h1>ニューイヤー駅伝<br>選手ガイド</h1><p>2027年1月1日 9:15スタート</p></div></header>
  <p class="lead">第71回全日本実業団対抗駅伝競走大会に出る37チーム、${P.length}人の区間と、箱根駅伝、全日本大学駅伝、出雲駅伝での記録がわかります。箱根を走った選手は${n1}人います。</p>
+ ${liveLink}
  <form class="find" onsubmit="location.hash='#/search/'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" aria-label="選手やチームをさがす" placeholder="選手名、チーム、大学"><button>さがす</button></form>
  <p class="more"><a href="#/search">大学時代の記録でしぼる ›</a></p>
  ${favs()}
@@ -86,10 +87,16 @@ function hits(){const k=key(F.q),r=document.getElementById('res'),c=document.get
  if(!k){r.innerHTML='<p class="src">選手の名前は漢字で入れてください。大会を2つ以上えらぶと、その全部を走った選手が出ます。</p>';return}
  const ts=T.map((t,i)=>[t,i]).filter(([t])=>key(t.n).includes(k)),ps=P.filter(p=>p.q.includes(k));
  r.innerHTML=(ts.map(([t,i])=>`<a class="row" href="#/t/${i}"><span><b>${h(t.n)}</b><small>チーム</small></span><span aria-hidden="true">›</span></a>`).join('')+us.map(([u,i])=>`<a class="row" href="#/univ/${i}"><span><b>${h(u[0])}</b><small>大学駅伝を走った選手 ${u[1].length}人</small></span><span aria-hidden="true">›</span></a>`).join('')+ps.map(p=>row(p,{team:1})).join(''))||'<p>見つかりませんでした。名字だけでもさがせます。</p>'}
+const LIVE={days:[{name:'大会',at:'2027-01-01T09:15+09:00',end:'群馬県庁',legs:[[1,'9:50'],[2,'10:50'],[3,'11:35'],[4,'11:55'],[5,'12:40'],[6,'13:05'],[7,'14:00']]}],
+ go:[['ニューイヤー駅伝 公式サイト','中継するTBSの公式サイト','https://www.tbs.co.jp/newyearekiden/'],['TBS陸上のX','@athleteboo','https://x.com/athleteboo'],['日本実業団陸上競技連合','大会のあとに、公式の記録がのるサイト','http://www.jita-trackfield.jp/']],
+ note:'第70回（2026年）の記録から計算し、5分きざみにしています。今回は6区と7区の距離が前回とちがうため、6区の終わりは距離で計算した時刻です。出典：<a href="http://www.jita-trackfield.jp/topics/in-p-2/" target="_blank" rel="noopener">日本実業団陸上競技連合</a>',
+ rows:n=>T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean).map(p=>row(p,{team:1})).join('')};
+LIVE.days[0].legs.forEach(l=>l.push(`${WAY[l[0]-1][1]} ${WAY[l[0]-1][0]}`));
 function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&decodeURIComponent(a)}catch{}
  const id=/^\d+$/.test(v)?+v:-1;
  if(p==='t'&&T[id])$.innerHTML=team(T[id]);else if(p==='p'&&P[id])$.innerHTML=player(P[id]);
  else if(p==='sec'){c='sec';$.innerHTML=sec(Math.min(7,Math.max(1,id)))}
+ else if(p==='live'){c='live';$.innerHTML=livePage(LIVE)}
  else if(p==='univ'){c='univ';$.innerHTML=univ(id)}
  else if(p==='search'){c='search';if(v){Object.assign(F,{q:v,r:[],u:'',s:0,m:0,y:0});history.replaceState(null,'','#/search')}$.innerHTML=search();bind()}
  else $.innerHTML=topPage();
@@ -97,4 +104,4 @@ function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&dec
  const H=$.querySelector('h1');document.title=($.querySelector('.hero')?'':H.innerText+'｜')+'ニューイヤー駅伝選手ガイド'}
 // 選手のページから「さがす」に戻ったとき、見ていた場所に戻す
 addEventListener('click',e=>{if(e.target.closest('#res a'))F.y=scrollY;else if(e.target.closest('.tab a'))F.y=0});
-addEventListener('hashchange',go);go();
+addEventListener('hashchange',go);go();liveWatch(LIVE,go);
