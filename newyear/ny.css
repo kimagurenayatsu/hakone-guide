@@ -11,3 +11,4 @@
 .tgl{display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px;cursor:pointer}.tgl input{width:24px;height:24px;accent-color:var(--sun)}
 .sum{margin-bottom:8px}
 @media(min-width:700px){.teams{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:48px}}
+.oth{color:var(--sub)}

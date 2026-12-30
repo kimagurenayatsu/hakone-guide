@@ -70,3 +70,6 @@ dt{font-size:15px;color:var(--sub)}dd{font-weight:700;font-size:20px;line-height
 .share{text-align:center}.share button{border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font:700 17px var(--g);padding:12px 22px}
 .nick{background:#fff;border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:4px;padding:12px 14px;margin:0 0 14px}.nick>small{display:block;font-size:15px;color:var(--sub)}.nick>b{font:800 24px/1.4 var(--m)}.nick p{line-height:1.6}.nick .row:last-of-type{border-bottom:0}
 .row .ran{color:var(--ink);font-weight:700}.ran i{font-style:normal;font-weight:400;color:var(--sub);margin-left:8px}
+.bnr{display:block;position:relative;height:132px;margin:28px 18px 0;overflow:hidden;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(#a9c9e2,#fbe3cd 70%,#ffc9a0);text-decoration:none;color:var(--ink)}
+.bnr svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%}.bnr span{position:relative;display:block;padding:12px 14px}
+.bnr small{display:block;font:700 15px/1.4 var(--g)}.bnr b{display:block;font:800 25px/1.35 var(--m)}.bnr i{display:inline-block;font:700 15px/1.5 var(--g);background:var(--ink);color:#fff;border-radius:3px;padding:2px 10px;margin-top:9px}
