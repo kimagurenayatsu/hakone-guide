@@ -1,0 +1,13 @@
+.hero h1{font-size:34px}
+.lead{padding:18px 18px 0}
+.teams{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.teams a{display:flex;flex-direction:column;justify-content:center;height:100%;min-height:72px;padding:9px 12px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:4px;text-decoration:none}
+.teams b{font:800 18px/1.35 var(--m);overflow-wrap:anywhere}.teams small{font-size:15px;color:var(--sub);line-height:1.5}
+.band h1{font-size:30px;overflow-wrap:anywhere}.band p{font-size:16px;color:var(--sub);margin-top:4px}
+.row .legn{font:600 24px/1 var(--n);color:var(--sun);margin-right:10px}
+.row .hk{display:block;font-size:16px;line-height:1.55;color:var(--ink)}.hk b{font:700 16px var(--g);color:var(--sun)}
+.pick.p7{grid-template-columns:repeat(7,1fr)}
+.sech{background:linear-gradient(#fde6d2,var(--bg));padding:18px}.sech h1{font-size:34px}
+.tgl{display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px;cursor:pointer}.tgl input{width:24px;height:24px;accent-color:var(--sun)}
+.sum{margin-bottom:8px}
+@media(min-width:700px){.teams{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:48px}}
