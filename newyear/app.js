@@ -16,6 +16,8 @@ const pos=x=>x[2]?x[2]===1?'<b>1位</b>':x[2]+'位':'参考';
 const hk=(p,all)=>{if(!p.u.length)return '';const ln=(t,a)=>a.length?`<br>${t} ${a.map(x=>`<span style="white-space:nowrap">${x[1]}区${pos(x)}</span>`).join('、')}`:'';if(all)return `<span class="hk">${h(p.u.map(cut).join('、'))}${ln('箱根',p.k)}${ln('全日本',p.z)}${ln('出雲',p.m)}</span>`;const o=[p.z.length&&`全日本${p.z.length}回`,p.m.length&&`出雲${p.m.length}回`].filter(Boolean).join('、');
  return `<span class="hk">${h(p.u.map(cut).join('、'))}${p.k.length?`<br>箱根 ${p.k.map(x=>`<span style="white-space:nowrap">${x[1]}区${pos(x)}</span>`).join('、')}`:''}${o?`<br><span class="oth">${o}</span>`:''}</span>`};
 const FAV=favStore('newyear-fav'),tid=t=>'t:'+t.n,pid=p=>'p:'+T[p.t].n+'|'+p.n,uid=u=>'u:'+u;
+// 選手か、そのチームか、出身の大学がお気に入り
+const isFav=p=>FAV.has(pid(p))||FAV.has(tid(T[p.t]))||p.u.some(u=>FAV.has(uid(u)));
 const line=(u,n,s)=>`<a class="row" href="${u}"><span><b>${h(n)}</b><small>${s}</small></span><span aria-hidden="true">›</span></a>`;
 const favs=()=>favBox(FAV.list().map(i=>{const t=T.findIndex(t=>tid(t)===i),u=U.findIndex(u=>uid(u[0])===i),p=P.find(p=>pid(p)===i);return t>=0?line('#/t/'+t,T[t].n,'チーム'):u>=0?line('#/univ/'+u,U[u][0],`大学駅伝を走った選手 ${U[u][1].length}人`):p?row(p,{team:1}):''}).join(''));
 const row=(p,o={})=>`<a class="row" href="#/p/${p.id}"><span>${o.leg?`<span class="legn">${p.s?p.s+'区':''}</span>`:''}<b>${h(p.n)}</b>${favStar(pid(p))}${p.on?'<i class="tag" style="font-style:normal">当日変更</i>':''}${o.team?`<small>${h(T[p.t].n)}　${leg(p)}</small>`:p.off?'<small>当日の変更で外れました</small>':''}${hk(p,o.all)}</span><span aria-hidden="true">›</span></a>`;
@@ -62,7 +64,7 @@ function foot(p){const all=[...p.k,...p.z,...p.m];
 let only=false;
 function sec(n){const w=WAY[n-1],L=T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),K=L.filter(p=>p.k.length);
  return `<header class="sech"><h1>${n}区</h1><p class="big"><b class="num">${w[0]}</b><span>${w[1]}</span></p></header><div class="pick p7">${WAY.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1===n?'aria-current="page"':''} aria-label="${i+1}区">${i+1}</a>`).join('')}</div>
- <section><h2>${n}区を走る選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${(only?K:L).map(p=>row(p,{team:1})).join('')}${chg(c=>c.sec===n)}${src(sT,sH,sZ,sI)}</section>`}
+ <section><h2>${n}区を走る選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${favFirst(only?K:L,isFav,p=>row(p,{team:1}))}${chg(c=>c.sec===n)}${src(sT,sH,sZ,sI)}</section>`}
 const U=[...new Set(P.flatMap(p=>p.u))].map(u=>[u,P.filter(p=>p.u.includes(u))]).sort((a,b)=>SEL.test(a[0])-SEL.test(b[0])||b[1].length-a[1].length);
 function univ(i){const x=U[i];if(!x)return `<section><h1 style="font-size:30px;margin-bottom:8px">大学からさがす</h1><p class="sum">箱根、全日本、出雲のどれかを走ったときの大学で分けています。</p><ul class="teams">${U.map((u,i)=>`<li><a href="#/univ/${i}"><b>${h(u[0])}</b><small>${u[1].length}人</small></a></li>`).join('')}</ul>${src(sH,sZ,sI)}</section>`;
  return `<header class="band"><a class="back" href="#/univ">‹ 大学をえらぶ</a><h1>${h(x[0])}</h1><p>${SEL.test(x[0])?'連合や選抜チームで走り、大学がわからない選手':'大学駅伝を走った選手'} ${x[1].length}人</p>${SEL.test(x[0])?'':favBtn(uid(x[0]))}</header><section style="padding-top:0">${[...x[1]].sort((a,b)=>!a.s-!b.s||a.s-b.s).map(p=>row(p,{team:1})).join('')}${src(sT,sH,sZ,sI)}</section>`}
@@ -90,7 +92,7 @@ function hits(){const k=key(F.q),r=document.getElementById('res'),c=document.get
 const LIVE={days:[{name:'大会',at:'2027-01-01T09:15+09:00',end:'群馬県庁',legs:[[1,'9:50'],[2,'10:50'],[3,'11:35'],[4,'11:55'],[5,'12:40'],[6,'13:05'],[7,'14:00']]}],
  go:[['ニューイヤー駅伝 公式サイト','中継するTBSの公式サイト','https://www.tbs.co.jp/newyearekiden/'],['TBS陸上のX','@athleteboo','https://x.com/athleteboo'],['日本実業団陸上競技連合','大会のあとに、公式の記録がのるサイト','http://www.jita-trackfield.jp/']],
  note:'第70回（2026年）の記録から計算し、5分きざみにしています。今回は6区と7区の距離が前回とちがうため、6区の終わりは距離で計算した時刻です。出典：<a href="http://www.jita-trackfield.jp/topics/in-p-2/" target="_blank" rel="noopener">日本実業団陸上競技連合</a>',
- rows:n=>T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean).map(p=>row(p,{team:1})).join('')};
+ rows:n=>favFirst(T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),isFav,p=>row(p,{team:1}))};
 LIVE.days[0].legs.forEach(l=>l.push(`${WAY[l[0]-1][1]} ${WAY[l[0]-1][0]}`));
 function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&decodeURIComponent(a)}catch{}
  const id=/^\d+$/.test(v)?+v:-1;

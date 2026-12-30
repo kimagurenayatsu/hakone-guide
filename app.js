@@ -21,6 +21,8 @@ const said=s=>{const a=s.split(/。?(?=(?:^|(?<=。))[^。：]{2,22}：)/).map(x
 // 大学のページの選手の欄に出す、いちばん新しい箱根での記録
 const ran=p=>{const L=[...(p.e||'').matchAll(/第(\d+)回 (\d+)区 (?:区間(\d+)位|参考)/g)];if(!L.length)return '';const m=L[L.length-1];return `<small class="ran">${m[1]==='102'?'前回':`第${m[1]}回`} ${m[2]}区${m[3]?m[3]+'位':'（参考）'}${L.length>1?`<i>ほか${L.length-1}回</i>`:''}</small>`};
 const FAV=favStore('hakone-fav'),tid=t=>'t:'+t.name,pid=p=>'p:'+teams[p.t].name+'|'+p.n;
+// 選手か、そのチームがお気に入り
+const isFav=p=>FAV.has(pid(p))||FAV.has(tid(teams[p.t]));
 const trow=t=>`<a class="row" href="#/t/${t.id}"><span><b>${h(t.name)}</b><small>${rk(t)}</small></span></a>`;
 const favs=()=>favBox(FAV.list().map(i=>{const t=teams.find(t=>tid(t)===i),p=t?0:players.find(p=>pid(p)===i);return t?trow(t):p?row(p,1):''}).join(''));
 const row=(p,team)=>`<a class="row" href="#/p/${p.id}"><span><b>${h(p.n)}</b>${favStar(pid(p))}${p.cap?'<i class="tag" style="font-style:normal">主将</i>':''}${nowSec(p)?`<i class="tag" style="font-style:normal;background:var(--sun)">${nowSec(p)}</i>`:''}<small>${team?h(cut(teams[p.t].name))+' ':''}${p.y}年 ${h(p.h)}</small>${team?'':ran(p)}</span><span class="num">${p.r[1]||'―'}<small>10000m</small></span></a>`;
@@ -61,7 +63,7 @@ function sec(n){const s=sections[n-1],ex=players.map(p=>[p,(p.e||'').split(' / '
  const go=teams.map(t=>[t,eff(t.name)[n+'区']]).filter(x=>x[1]);
  return `<header class="prof"><h1>${n}区</h1>${prof(n)}<p class="note">高さはイメージです。復路はこの道を戻ります。</p></header><div class="pick">${sections.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1==n?'aria-current="page"':''} aria-label="${i+1}区">${i+1}</a>`).join('')}</div>
  <section><p class="big"><b class="num">${s.km}</b><span>${s.way}</span></p><ul class="list" style="margin-top:10px">${[s.feat,s.see].filter(Boolean).map(x=>`<li>${h(x)}</li>`).join('')}</ul><dl class="facts" style="grid-template-columns:1fr"><div><dt>歴代1位の記録</dt><dd>${h(s.rec)}</dd></div></dl>${src(s.src)}</section>
- <section><h2>今回この区間を走る選手</h2>${go.length?go.map(x=>{const p=players.find(p=>p.t===x[0].id&&p.n===x[1]);return p?row(p,1):''}).join(''):'<p class="wait">12月29日の発表後にのせます。</p>'}${chg(c=>c.sec===n+'区')}${go.length?src(E.src):''}</section>
+ <section><h2>今回この区間を走る選手</h2>${go.length?favFirst(runs(n),isFav,p=>row(p,1)):'<p class="wait">12月29日の発表後にのせます。</p>'}${chg(c=>c.sec===n+'区')}${go.length?src(E.src):''}</section>
  ${ex.length?`<section><h2>${n}区を走ったことがある選手</h2>${ex.map(([p,x])=>`<a class="row" href="#/p/${p.id}"><span><b>${h(p.n)}</b><small>${h(cut(teams[p.t].name))} ${p.y}年</small></span><span class="num" style="font-size:16px">${x.map(y=>h(y.replace(` ${n}区`,''))).join('<br>')}</span></a>`).join('')}${src('https://www.hakone-ekiden.jp/record/')}</section>`:''}`}
 function search(q){return `<section><h1 style="font-size:30px;margin-bottom:14px">さがす</h1><div class="find" style="margin:0"><input id="q" type="search" value="${h(q)}" aria-label="選手や大学をさがす" placeholder="選手名、青学 など"></div><div id="res" style="margin-top:14px"></div></section>`}
 function hits(q){const k=key(q),r=document.getElementById('res');if(!k){r.innerHTML='<p>名前はひらがなでもさがせます。大学は短い呼び方でも、選手は「山の神」「三羽烏」のような呼び名でもさがせます。</p>';return}
@@ -72,7 +74,7 @@ function linkp(){const links=[...window.D.links,...more],g=[...new Set(links.map
 const LIVE={days:[{name:'往路',at:'2027-01-02T08:00+09:00',end:'芦ノ湖',legs:[[1,'9:00'],[2,'10:05'],[3,'11:05'],[4,'12:05'],[5,'13:20']]},{name:'復路',at:'2027-01-03T08:00+09:00',end:'大手町',legs:[[6,'9:00'],[7,'10:00'],[8,'11:05'],[9,'12:10'],[10,'13:20']]}],
  go:[['読売新聞の速報','箱根駅伝公式サイトが、速報として案内しているページ','https://www.yomiuri.co.jp/hakone-ekiden/'],['日本テレビ 箱根駅伝','中継する日本テレビの公式サイト','https://www.ntv.co.jp/hakone/'],['日本テレビ 箱根駅伝のX','@hakone_ntv','https://x.com/hakone_ntv'],['箱根駅伝 公式サイト','関東学生陸上競技連盟など','https://www.hakone-ekiden.jp/']],
  note:`第102回（2026年）の区間成績から計算し、5分きざみにしています。出典：<a href="https://www.hakone-ekiden.jp/record/" target="_blank" rel="noopener">箱根駅伝公式サイト</a>`,
- rows:n=>runs(n).map(p=>row(p,1)).join('')};
+ rows:n=>favFirst(runs(n),isFav,p=>row(p,1))};
 LIVE.days.forEach(d=>d.legs.forEach(l=>l.push(`${sections[l[0]-1].way} ${sections[l[0]-1].km}`)));
 const runs=n=>teams.map(t=>players.find(p=>p.t===t.id&&p.n===eff(t.name)[n+'区'])).filter(Boolean);
 function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&decodeURIComponent(a)}catch{}
