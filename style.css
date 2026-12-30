@@ -73,3 +73,5 @@ dt{font-size:15px;color:var(--sub)}dd{font-weight:700;font-size:20px;line-height
 .bnr{display:block;position:relative;height:132px;margin:28px 18px 0;overflow:hidden;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(#a9c9e2,#fbe3cd 70%,#ffc9a0);text-decoration:none;color:var(--ink)}
 .bnr svg{overflow:visible;position:absolute;inset:0;width:100%;height:100%}.bnr span{position:relative;display:block;padding:12px 14px}
 .bnr small{display:block;font:700 15px/1.4 var(--g)}.bnr b{display:block;font:800 25px/1.35 var(--m)}.bnr i{display:inline-block;font:700 15px/1.5 var(--g);background:var(--ink);color:#fff;border-radius:3px;padding:2px 10px;margin-top:9px}
+.fvb{display:inline-block;margin:10px 0 6px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font:700 16px var(--g);min-height:46px;padding:0 16px;cursor:pointer}.fvb[aria-pressed=true]{background:#fff3c9;border-color:#8a6100}
+.star{font-style:normal;color:#a87300;margin-left:6px;font-size:18px;vertical-align:2px}
