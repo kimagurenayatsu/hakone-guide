@@ -1,3 +1,7 @@
 // 1月1日の当日変更はここだけ直す。例 {team:'トヨタ自動車',sec:1,out:'吉居大和',in:'吉居駿恭'}
-window.CHANGES=[];
-window.UPDATED='12月30日に発表された区間です。';
+window.CHANGES=[
+  {team:'GMOインターネットグループ',sec:1,out:'鶴川正也',in:'太田蒼生'},
+  {team:'コニカミノルタ',sec:1,out:'黒木陽向',in:'宮下隼人'},
+  {team:'大阪ガス',sec:6,out:'居田優太',in:'目片将大'}
+];
+window.UPDATED='1月1日 8:00更新の公式オーダー・リストと照らし合わせた区間です。';
