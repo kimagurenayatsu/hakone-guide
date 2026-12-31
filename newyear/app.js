@@ -9,6 +9,9 @@ const ZEN='https://daigaku-ekiden.com/datafile/',IZU='https://www.izumo-ekiden.j
 // 出雲の各大会の区間記録のページ（年度で置き場所がちがう）
 const izu=(k,s)=>IZU+(k>=23?`${k}/record/${s}b.html`:`${k===20?'08':k<20?'0'+(k-12):k}/ke_${s}b.html`);
 T.forEach((t,i)=>{t.ps=t.p.map(([n,s,k,z,m,dup])=>{const a=[...new Set([...k,...z,...m].map(x=>x[3]))],b=a.filter(x=>!SEL.test(x)),p={id:P.length,t:i,n,s,k,z,m,dup,q:key(n),u:b.length?b:a};P.push(p);return p})});
+// 読みでもさがせるようにする。「吉居やまと」のように、名字だけ漢字でもよい
+P.forEach(p=>{const r=(KANA[T[p.t].n]||{})[p.n],y=r?r[1].split(' ').map(key):[key(p.n)];p.ms={p,n:p.q,f:r&&r[0]?key(p.n.slice(0,r[0])):'',r:y.length>1?[y[0],y.slice(1).join('')]:[y[0]]};if(r)p.q+=' '+y.join('')+(r[0]?' '+key(p.n.slice(0,r[0]))+y.slice(1).join(''):'')});
+const mo=(k,L,hit)=>moshiBox(moshi(k,L.map(p=>p.ms),hit),p=>['#/p/'+p.id,p.n,T[p.t].n]);
 // 当日の変更を反映する。外れた選手は「変更で外れた」と出す
 CHANGES.forEach(c=>{const t=T.find(t=>t.n===c.team),a=t.ps.find(p=>p.n===c.out),b=t.ps.find(p=>p.n===c.in);a.s=0;a.off=1;b.s=c.sec;b.on=1});
 const leg=p=>p.s?p.s+'区':p.off?'変更で外れた':'補欠';
@@ -86,10 +89,11 @@ const AL={青学:'青山学院',日体:'日本体育',農:'東京農業',東農:
 function hits(){const k=key(F.q),r=document.getElementById('res'),c=document.getElementById('cnt');document.getElementById('fc').hidden=!on();c.textContent='';
  const uk=k.replace(/大学?$/,'')||k,al=AL[uk]||uk,us=k?U.map((u,i)=>[u,i]).filter(([u])=>key(u[0]).includes(al)):[];
  if(on()){const tm=T.map(t=>key(t.n).includes(k)),un=us.map(([u])=>u[0]),L=P.filter(p=>match(p)&&(!k||p.q.includes(k)||tm[p.t]||p.u.some(u=>un.includes(u))));
-  c.innerHTML=`<b>${L.length}人</b>が見つかりました`;r.innerHTML=L.map(p=>row(p,{team:1,all:1})).join('');return}
- if(!k){r.innerHTML='<p class="src">選手の名前は漢字で入れてください。大会を2つ以上えらぶと、その全部を走った選手が出ます。</p>';return}
+  c.innerHTML=`<b>${L.length}人</b>が見つかりました`;const m=k&&!un.length&&!tm.includes(true)?mo(k,P.filter(match).filter(p=>!L.includes(p)),L.length):'';r.innerHTML=(L.length?'':m)+L.map(p=>row(p,{team:1,all:1})).join('')+(L.length?m:'');return}
+ if(!k){r.innerHTML='<p class="src">選手の名前は、ひらがなでもさがせます。大会を2つ以上えらぶと、その全部を走った選手が出ます。</p>';return}
  const ts=T.map((t,i)=>[t,i]).filter(([t])=>key(t.n).includes(k)),ps=P.filter(p=>p.q.includes(k));
- r.innerHTML=(ts.map(([t,i])=>`<a class="row" href="#/t/${i}"><span><b>${h(t.n)}</b><small>チーム</small></span><span aria-hidden="true">›</span></a>`).join('')+us.map(([u,i])=>`<a class="row" href="#/univ/${i}"><span><b>${h(u[0])}</b><small>大学駅伝を走った選手 ${u[1].length}人</small></span><span aria-hidden="true">›</span></a>`).join('')+ps.map(p=>row(p,{team:1})).join(''))||'<p>見つかりませんでした。名字だけでもさがせます。</p>'}
+ const m=ts.length||us.length?'':mo(k,P.filter(p=>!ps.includes(p)),ps.length);
+ r.innerHTML=(ps.length?'':m)+(ts.map(([t,i])=>`<a class="row" href="#/t/${i}"><span><b>${h(t.n)}</b><small>チーム</small></span><span aria-hidden="true">›</span></a>`).join('')+us.map(([u,i])=>`<a class="row" href="#/univ/${i}"><span><b>${h(u[0])}</b><small>大学駅伝を走った選手 ${u[1].length}人</small></span><span aria-hidden="true">›</span></a>`).join('')+ps.map(p=>row(p,{team:1})).join('')||'<p>見つかりませんでした。名字だけでもさがせます。</p>')+(ps.length?m:'')}
 const LIVE={days:[{name:'大会',at:'2027-01-01T09:15+09:00',end:'群馬県庁',legs:[[1,'9:50'],[2,'10:50'],[3,'11:35'],[4,'11:55'],[5,'12:40'],[6,'13:05'],[7,'14:00']]}],
  go:[['ニューイヤー駅伝 公式サイト','中継するTBSの公式サイト','https://www.tbs.co.jp/newyearekiden/'],['TBS陸上のX','@athleteboo','https://x.com/athleteboo'],['日本実業団陸上競技連合','大会のあとに、公式の記録がのるサイト','http://www.jita-trackfield.jp/']],
  note:'第70回（2026年）の記録から計算し、5分きざみにしています。今回は6区と7区の距離が前回とちがうため、6区の終わりは距離で計算した時刻です。出典：<a href="http://www.jita-trackfield.jp/topics/in-p-2/" target="_blank" rel="noopener">日本実業団陸上競技連合</a>',
