@@ -14,6 +14,8 @@ P.forEach(p=>{const r=(KANA[T[p.t].n]||{})[p.n],y=r?r[1].split(' ').map(key):[ke
 const mo=(k,L,hit)=>moshiBox(moshi(k,L.map(p=>p.ms),hit),p=>['#/p/'+p.id,p.n,T[p.t].n]);
 // 当日の変更を反映する。外れた選手は「変更で外れた」と出す
 CHANGES.forEach(c=>{const t=T.find(t=>t.n===c.team),a=t.ps.find(p=>p.n===c.out),b=t.ps.find(p=>p.n===c.in);a.s=0;a.off=1;b.s=c.sec;b.on=1});
+// 年齢は公表されている資料で確かめた分だけ。1月3日時点（箱根のガイドと同じ日）
+const age=p=>(AGE[T[p.t].n]||{})[p.n],ages=p=>age(p)?age(p)[0]+'歳':'',AGN='年齢は1月3日時点。書いていない選手は、公表されている資料で確認できていません。';
 const leg=p=>p.s?p.s+'区':p.off?'変更で外れた':'補欠';
 const pos=x=>x[2]?x[2]===1?'<b>1位</b>':x[2]+'位':'参考';
 const hk=(p,all)=>{if(!p.u.length)return '';const ln=(t,a)=>a.length?`<br>${t} ${a.map(x=>`<span style="white-space:nowrap">${x[1]}区${pos(x)}</span>`).join('、')}`:'';if(all)return `<span class="hk">${h(p.u.map(cut).join('、'))}${ln('箱根',p.k)}${ln('全日本',p.z)}${ln('出雲',p.m)}</span>`;const o=[p.z.length&&`全日本${p.z.length}回`,p.m.length&&`出雲${p.m.length}回`].filter(Boolean).join('、');
@@ -23,7 +25,7 @@ const FAV=favStore('newyear-fav'),tid=t=>'t:'+t.n,pid=p=>'p:'+T[p.t].n+'|'+p.n,u
 const isFav=p=>FAV.has(pid(p))||FAV.has(tid(T[p.t]))||p.u.some(u=>FAV.has(uid(u)));
 const line=(u,n,s)=>`<a class="row" href="${u}"><span><b>${h(n)}</b><small>${s}</small></span><span aria-hidden="true">›</span></a>`;
 const favs=()=>favBox(FAV.list().map(i=>{const t=T.findIndex(t=>tid(t)===i),u=U.findIndex(u=>uid(u[0])===i),p=P.find(p=>pid(p)===i);return t>=0?line('#/t/'+t,T[t].n,'チーム'):u>=0?line('#/univ/'+u,U[u][0],`大学駅伝を走った選手 ${U[u][1].length}人`):p?row(p,{team:1}):''}).join(''));
-const row=(p,o={})=>`<a class="row" href="#/p/${p.id}"><span>${o.leg?`<span class="legn">${p.s?p.s+'区':''}</span>`:''}<b>${h(p.n)}</b>${favStar(pid(p))}${p.on?'<i class="tag" style="font-style:normal">当日変更</i>':''}${o.team?`<small>${h(T[p.t].n)}　${leg(p)}</small>`:p.off?'<small>当日の変更で外れました</small>':''}${hk(p,o.all)}</span><span aria-hidden="true">›</span></a>`;
+const row=(p,o={})=>`<a class="row" href="#/p/${p.id}"><span>${o.leg?`<span class="legn">${p.s?p.s+'区':''}</span>`:''}<b>${h(p.n)}</b>${favStar(pid(p))}${p.on?'<i class="tag" style="font-style:normal">当日変更</i>':''}${o.team?`<small>${h(T[p.t].n)}　${leg(p)}${age(p)?'　'+ages(p):''}</small>`:p.off||age(p)?`<small>${[p.off?'当日の変更で外れました':'',ages(p)].filter(Boolean).join('　')}</small>`:''}${hk(p,o.all)}</span><span aria-hidden="true">›</span></a>`;
 const src=(...a)=>`<p class="src">出典：${a.map(([u,n])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('、')}</p>`;
 const sT=[TBS,'TBS NEWS DIG'],sH=[HAK,'箱根駅伝公式サイト'],sZ=[ZEN,'全日本大学駅伝公式サイト'],sI=[IZU+'data/index.html','出雲駅伝公式サイト'];
 const chg=f=>{const c=CHANGES.filter(f);return c.length?`<h3 class="grade">当日の変更</h3><ul class="list">${c.map(x=>`<li>${h(x.team)} ${x.sec}区<br>${h(x.out)} から <b>${h(x.in)}</b> へ</li>`).join('')}</ul>`:''};
@@ -48,10 +50,10 @@ async function share(b){const url='https://kimagurenayatsu.github.io/hakone-guid
 function team(t){const r=t.ps.filter(p=>p.s).sort((a,b)=>a.s-b.s),s=t.ps.filter(p=>!p.s);
  return `<header class="band"><a class="back" href="#/">‹ チームをえらぶ</a><h1>${h(t.n)}</h1><p>${h(t.note)}</p>${favBtn(tid(t))}</header>
  <section style="padding-top:0"><h2>区間</h2>${r.map(p=>row(p,{leg:1})).join('')}${chg(c=>c.team===t.n)}</section>
- <section><h2>補欠</h2>${s.map(p=>row(p)).join('')}${src(sT,sH,sZ,sI)}</section>`}
+ <section><h2>補欠</h2>${s.map(p=>row(p)).join('')}<p class="src">${AGN}</p>${src(sT,sH,sZ,sI)}</section>`}
 function player(p){const t=T[p.t],ids=[...new Set(p.k.map(x=>x[5]))];
- return `<header class="band"><a class="back" href="#/t/${p.t}">‹ ${h(t.n)}</a><h1 style="font-size:38px">${h(p.n)}</h1>${favBtn(pid(p))}</header>
- <section style="padding-top:0"><h2>今回の区間</h2>${p.s?`<p class="big"><b class="num">${p.s}区</b><a href="#/sec/${p.s}">${WAY[p.s-1][0]} ${WAY[p.s-1][1]}</a></p>`:`<p class="wait">${p.off?'当日の変更で外れました。':'補欠です。当日の変更で走ることがあります。'}</p>`}${src(sT)}</section>
+ return `<header class="band"><a class="back" href="#/t/${p.t}">‹ ${h(t.n)}</a><h1 style="font-size:38px">${h(p.n)}</h1>${age(p)?`<p>${ages(p)}（1月3日時点）</p>`:''}${favBtn(pid(p))}</header>
+ <section style="padding-top:0"><h2>今回の区間</h2>${p.s?`<p class="big"><b class="num">${p.s}区</b><a href="#/sec/${p.s}">${WAY[p.s-1][0]} ${WAY[p.s-1][1]}</a></p>`:`<p class="wait">${p.off?'当日の変更で外れました。':'補欠です。当日の変更で走ることがあります。'}</p>`}${src(...(age(p)?[sT,age(p)[1]?[AGESRC[age(p)[1]-1][1],AGESRC[age(p)[1]-1][0]+'（年齢）']:['https://www.hakone-ekiden.jp/topics/','箱根駅伝公式サイトのエントリー一覧（年齢）']]:[sT]))}</section>
  ${p.dup?'<section><h2>大学駅伝のあしあと</h2><p class="wait">同じ名前の選手が2つの大学にいて、どちらの記録か確認できていないため、のせていません。</p></section>':foot(p)}`}
 // 大学駅伝の記録。y は大会の回を年に直す数
 const res=(x,y,m,u)=>`<li>第${x[0]}回（${x[0]+y}年） <b>${x[1]}区</b> ${x[2]?`区間${x[2]}位`:m}<br>${h(x[4])}${u?`　${h(x[3])}`:''}</li>`;
@@ -67,7 +69,7 @@ function foot(p){const all=[...p.k,...p.z,...p.m];
 let only=false;
 function sec(n){const w=WAY[n-1],L=T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),K=L.filter(p=>p.k.length);
  return `<header class="sech"><h1>${n}区</h1><p class="big"><b class="num">${w[0]}</b><span>${w[1]}</span></p></header><div class="pick p7">${WAY.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1===n?'aria-current="page"':''} aria-label="${i+1}区">${i+1}</a>`).join('')}</div>
- <section><h2>${n}区を走る選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${favFirst(only?K:L,isFav,p=>row(p,{team:1}))}${chg(c=>c.sec===n)}${src(sT,sH,sZ,sI)}</section>`}
+ <section><h2>${n}区を走る選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${favFirst(only?K:L,isFav,p=>row(p,{team:1}))}${chg(c=>c.sec===n)}<p class="src">${AGN}</p>${src(sT,sH,sZ,sI)}</section>`}
 const U=[...new Set(P.flatMap(p=>p.u))].map(u=>[u,P.filter(p=>p.u.includes(u))]).sort((a,b)=>SEL.test(a[0])-SEL.test(b[0])||b[1].length-a[1].length);
 function univ(i){const x=U[i];if(!x)return `<section><h1 style="font-size:30px;margin-bottom:8px">大学からさがす</h1><p class="sum">箱根、全日本、出雲のどれかを走ったときの大学で分けています。</p><ul class="teams">${U.map((u,i)=>`<li><a href="#/univ/${i}"><b>${h(u[0])}</b><small>${u[1].length}人</small></a></li>`).join('')}</ul>${src(sH,sZ,sI)}</section>`;
  return `<header class="band"><a class="back" href="#/univ">‹ 大学をえらぶ</a><h1>${h(x[0])}</h1><p>${SEL.test(x[0])?'連合や選抜チームで走り、大学がわからない選手':'大学駅伝を走った選手'} ${x[1].length}人</p>${SEL.test(x[0])?'':favBtn(uid(x[0]))}</header><section style="padding-top:0">${[...x[1]].sort((a,b)=>!a.s-!b.s||a.s-b.s).map(p=>row(p,{team:1})).join('')}${src(sT,sH,sZ,sI)}</section>`}
