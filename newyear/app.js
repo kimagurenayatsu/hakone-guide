@@ -69,9 +69,11 @@ function foot(p){const all=[...p.k,...p.z,...p.m];
  +sec('箱根のあしあと',p.k.length?ul(p.k,1924,'参考記録')+src(...ids.map((r,i)=>[HAK+'record06.php?rid='+r,'箱根駅伝公式サイトの選手ページ'+(ids.length>1?i+1:'')])):none)
  +sec('全日本のあしあと',(p.z.length?ul(p.z,1968,'順位なし'):none)+'<p class="src">調べたのは第44回（2012年）からです。</p>'+src(sZ))
  +sec('出雲のあしあと',p.m.length?ul(p.m,1988,'順位なし')+src(...uniq(p.m).map(x=>[izu(x[0],x[1]),`第${x[0]}回の記録`])):none+src(sI))}
+// その区間を走る選手のうち、お気に入りの人数
+const favs7=n=>P.filter(p=>p.s===n&&isFav(p)).length;
 let only=false;
 function sec(n){const w=WAY[n-1],L=T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),K=L.filter(p=>p.k.length);
- return `<header class="sech"><h1>${n}区</h1><p class="big"><b class="num">${w[0]}</b><span>${w[1]}</span></p></header><div class="pick p7">${WAY.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1===n?'aria-current="page"':''} aria-label="${i+1}区">${i+1}</a>`).join('')}</div>
+ return `<header class="sech"><h1>${n}区</h1><p class="big"><b class="num">${w[0]}</b><span>${w[1]}</span></p></header><div class="pick p7">${WAY.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1===n?'aria-current="page"':''} aria-label="${i+1}区${favSay(favs7(i+1))}">${i+1}${favNum(favs7(i+1))}</a>`).join('')}</div>
  <section><h2>${n}区を走る選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${favFirst(only?K:L,isFav,p=>row(p,{team:1}))}${chg(c=>c.sec===n)}<p class="src">${AGN}</p>${src(sT,sH,sZ,sI)}</section>`}
 const U=[...new Set(P.flatMap(p=>p.u))].map(u=>[u,P.filter(p=>p.u.includes(u))]).sort((a,b)=>SEL.test(a[0])-SEL.test(b[0])||b[1].length-a[1].length);
 function univ(i){const x=U[i];if(!x)return `<section><h1 style="font-size:30px;margin-bottom:8px">大学からさがす</h1><p class="sum">箱根、全日本、出雲のどれかを走ったときの大学で分けています。</p><ul class="teams">${U.map((u,i)=>`<li><a href="#/univ/${i}"><b>${h(u[0])}</b><small>${u[1].length}人</small></a></li>`).join('')}</ul>${src(sH,sZ,sI)}</section>`;
@@ -102,7 +104,7 @@ function hits(){const k=key(F.q),r=document.getElementById('res'),c=document.get
 const LIVE={days:[{name:'大会',at:'2027-01-01T09:15+09:00',end:'群馬県庁',legs:[[1,'9:50'],[2,'10:50'],[3,'11:35'],[4,'11:55'],[5,'12:40'],[6,'13:05'],[7,'14:00']]}],
  go:[['ニューイヤー駅伝 公式サイト','中継するTBSの公式サイト','https://www.tbs.co.jp/newyearekiden/'],['TBS陸上のX','@athleteboo','https://x.com/athleteboo'],['日本実業団陸上競技連合','大会のあとに、公式の記録がのるサイト','http://www.jita-trackfield.jp/']],
  note:'第70回（2026年）の記録から計算し、5分きざみにしています。今回は6区と7区の距離が前回とちがうため、6区の終わりは距離で計算した時刻です。出典：<a href="http://www.jita-trackfield.jp/topics/in-p-2/" target="_blank" rel="noopener">日本実業団陸上競技連合</a>',
- rows:n=>favFirst(T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),isFav,p=>row(p,{team:1}))};
+ fav:favs7,rows:n=>favFirst(T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),isFav,p=>row(p,{team:1}))};
 LIVE.days[0].legs.forEach(l=>l.push(`${WAY[l[0]-1][1]} ${WAY[l[0]-1][0]}`));
 function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&decodeURIComponent(a)}catch{}
  const id=/^\d+$/.test(v)?+v:-1;

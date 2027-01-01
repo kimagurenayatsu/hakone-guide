@@ -24,7 +24,7 @@ function liveCard(L,n){
 function livePage(L){const n=liveNow(L);
   return `<section class="live" data-key="${n.key}"><h1>当日用ページ</h1>${liveCard(L,n)}<p class="wait">前回の先頭の通過タイムから計算した、おおよその目安です。実際の順位やタイムではありません。うしろのチームは、まだ前の区を走っていることがあります。</p></section>
  <section><h2>速報を見る</h2><p class="go">${L.go.map(([t,s,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${t}</b><small>${s}</small></a>`).join('')}</p></section>
- <section><h2>先頭が通るころ</h2>${L.days.map((d,i)=>`${L.days.length>1?`<h3 class="grade">${d.name}　${liveDay(d)}</h3>`:''}<ol class="tt">${d.legs.map((l,k)=>`<li${n.st==='run'&&n.i===i&&n.k===k?' aria-current="true"':''}><a href="#/sec/${l[0]}"><b>${l[0]}区</b><span>${k?d.legs[k-1][1]+'ごろ':liveTime(d)}から</span></a></li>`).join('')}<li class="gl"><b>ゴール</b><span>${d.legs[d.legs.length-1][1]}ごろ</span></li></ol>`).join('')}<p class="src">${L.note}</p></section>
+ <section><h2>先頭が通るころ</h2>${L.days.map((d,i)=>`${L.days.length>1?`<h3 class="grade">${d.name}　${liveDay(d)}</h3>`:''}<ol class="tt">${d.legs.map((l,k)=>`<li${n.st==='run'&&n.i===i&&n.k===k?' aria-current="true"':''}><a href="#/sec/${l[0]}"><b>${l[0]}区</b><span>${k?d.legs[k-1][1]+'ごろ':liveTime(d)}から</span>${favNum(L.fav(l[0]))}</a></li>`).join('')}<li class="gl"><b>ゴール</b><span>${d.legs[d.legs.length-1][1]}ごろ</span></li></ol>`).join('')}<p class="src">${L.note}</p></section>
  ${n.st==='run'?`<section><h2>${n.leg}区を走る選手</h2>${L.rows(n.leg)}</section>`:''}`;
 }
 // 開いたままでも切りかわるようにする。L は当日用ページの内容
