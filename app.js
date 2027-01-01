@@ -16,7 +16,7 @@ const nick=y=>`<div class="nick"><small>呼び名</small><b>${h(y.n)}</b><p>${h(
 // 当日変更を反映した、いまの区間
 const eff=name=>{const o={...(E.sections[name]||{})};E.changes.filter(c=>c.team===name).forEach(c=>{o[c.sec]=c.in});return o};
 const nowSec=p=>{const o=eff(teams[p.t].name);return Object.keys(o).find(k=>o[k]===p.n)};
-const chg=f=>{const c=E.changes.filter(f);return (E.note?`<p class="wait">${h(E.note)}</p>`:'')+(c.length?`<h3 class="grade">当日の変更</h3><ul class="list">${c.map(x=>`<li>${h(x.day)}　${h(cut(x.team))} ${h(x.sec)}<br>${h(x.out)} から <b>${h(x.in)}</b> へ</li>`).join('')}</ul>`:'')};
+const chg=f=>{const c=E.changes.filter(f);return c.length?`<h3 class="grade">当日の変更</h3><ul class="list">${c.map(x=>`<li>${h(x.day)}　${h(cut(x.team))} ${h(x.sec)}<br>${h(x.out)} から <b>${h(x.in)}</b> へ</li>`).join('')}</ul>`:''};
 const said=s=>{const a=s.split(/。?(?=(?:^|(?<=。))[^。：]{2,22}：)/).map(x=>x.replace(/。$/,'').match(/^([^。：]{2,22})：([\s\S]+)$/)||[0,'',x.replace(/。$/,'')]);return a.map(x=>`<div class="said">${x[1]?`<small>${h(x[1].replace(/（要旨）$/,'')+(/（要旨）$/.test(x[1])?'（短くまとめています）':''))}</small>`:''}<p>${h(x[2])}</p></div>`).join('')};
 // ふりがな。選手の読みはシートのD列。カタカナの名前には付けない
 const yomi=p=>/^[ァ-ヶー・\s]+$/.test(p.n)?'':`<small class="yomi">${h(p.k)}</small>`;
