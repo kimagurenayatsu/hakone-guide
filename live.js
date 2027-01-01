@@ -19,7 +19,7 @@ function liveCard(L,n){
   if(n.st==='run'){const e=n.k===n.d.legs.length-1;return c('いま、先頭はおおよそ',`${n.leg}区`,`${n.d.legs[n.k][2]}<br>${n.k?n.from+'ごろ':n.from}から${n.to}ごろまで<br>${e?'このあとゴールです。':`次は${n.d.legs[n.k+1][0]}区です。`}`)}
   if(n.st==='goal')return c('いま、先頭はおおよそ','ゴールのころ',`${n.d.end}に着くころです。${n.next?`${n.next.name}は${liveDay(n.next)} ${liveTime(n.next)}スタートです。`:''}`);
   if(n.st==='before')return c(n.prev?`${n.prev.name}は終わりました`:'スタート前です',`${n.today?'きょう':liveDay(n.d)} ${liveTime(n.d)}`,`${n.d.name==='大会'?'':n.d.name+'の'}スタートの時刻です。始まると、ここに何区のころかが出ます。`);
-  return c('大会は','終わりました','結果は、下の公式サイトをごらんください。');
+  return c('大会は','終わりました',L.res&&L.res()?'<a href="#/result">結果を見る ›</a>':'結果は、下の公式サイトをごらんください。');
 }
 function livePage(L){const n=liveNow(L);
   return `<section class="live" data-key="${n.key}"><h1>当日用ページ</h1>${liveCard(L,n)}<p class="wait">前回の先頭の通過タイムから計算した、おおよその目安です。実際の順位やタイムではありません。うしろのチームは、まだ前の区を走っていることがあります。</p></section>

@@ -23,6 +23,18 @@ const age=p=>(AGE[T[p.t].n]||{})[p.n],ages=p=>age(p)?age(p)[0]+'歳':'',AGN='年
 // ふりがな。カタカナの名前には付けない（箱根のガイドと同じ）
 const yomi=p=>{const r=(KANA[T[p.t].n]||{})[p.n];return !r||/^[ァ-ヶー・\s]+$/.test(p.n)?'':r[1].replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))};
 const ym=p=>yomi(p)?`<small class="yomi">${h(yomi(p))}</small>`:'';
+// 大会の結果（result.js）。まだないときは、どこにも何も出さない
+const SOK='https://gold.jaic.org/jaic/res2027/nyeki/pcsp/rel001.html',sR=[SOK,'大会公式の記録速報サイト（結果）'];
+const jt=s=>{const a=s.split(':').map(Number);return a.length===3?`${a[0]}時間${a[1]}分${a[2]}秒`:a.length===2?`${a[0]}分${a[1]}秒`:h(s)};
+const rt=t=>RES&&RES.t[t.n],rp=p=>p.s&&rt(T[p.t])?rt(T[p.t])[3][p.s-1]:null,nrec=x=>/NSR/.test(x||'')?' <i class="nr">区間新</i>':'';
+const rpos=x=>x[0]===1?'<b>区間1位</b>':x[0]?`区間${x[0]}位`:'順位なし';
+const rline=p=>{const x=rp(p);return x?`<span class="rz">結果　${rpos(x)} ${jt(x[1])}${nrec(x[3])}</span>`:''};
+const rank=()=>T.map((t,i)=>[t,i,rt(t)]).filter(x=>x[2]).sort((a,b)=>(a[2][0]||99)-(b[2][0]||99));
+const rrow=([t,i,v])=>`<li${v[0]===1?' class="w"':''}><a href="#/t/${i}"><i class="num">${v[0]||'―'}</i><b>${h(t.n)}${FAV.has(tid(t))?favStar(tid(t)):''}</b><span class="num">${h(v[1]||'記録なし')}${/NGR/.test(v[2])?'<small>大会新</small>':''}</span></a></li>`;
+const resTop=()=>RES?`<section><h2>大会の結果</h2><ol class="rk">${rank().slice(0,8).map(rrow).join('')}</ol><p class="more" style="padding:10px 0 0"><a href="#/result">全チームの順位と区間賞を見る ›</a></p></section>`:'';
+const legWin=n=>T.map(t=>t.ps.find(p=>p.s===n)).filter(p=>p&&rp(p)&&rp(p)[0]===1);
+const resPage=()=>`<section><h1 style="font-size:30px;margin-bottom:8px">大会の結果</h1><p class="more" style="padding:0"><a href="#/result" onclick="document.getElementById('kusho').scrollIntoView({behavior:'smooth'});event.stopPropagation();return false">区間賞を見る ↓</a></p><h2 style="margin-top:22px">総合順位</h2><ol class="rk">${rank().map(rrow).join('')}</ol></section>
+ <section id="kusho"><h2>区間賞</h2>${WAY.map((w,i)=>legWin(i+1).map(p=>`<a class="row" href="#/p/${p.id}"><span class="ly2 y"><span class="legn">${i+1}区</span><span>${ym(p)}<b>${h(p.n)}</b>${favStar(pid(p))}<small>${h(T[p.t].n)}</small></span></span><span class="num">${jt(rp(p)[1])}${nrec(rp(p)[3])}</span></a>`).join('')).join('')}<p class="src">${h(RES.at)}に更新された公式の記録です。</p>${src(sR)}</section>`;
 const leg=p=>p.s?p.s+'区':p.off?'変更で外れた':'補欠';
 const pos=x=>x[2]?x[2]===1?'<b>1位</b>':x[2]+'位':'参考';
 const hk=(p,all)=>{if(!p.u.length)return '';const ln=(t,a)=>a.length?`<br>${t} ${a.map(x=>`<span style="white-space:nowrap">${x[1]}区${pos(x)}</span>`).join('、')}`:'';if(all)return `<span class="hk">${h(p.u.map(cut).join('、'))}${ln('箱根',p.k)}${ln('全日本',p.z)}${ln('出雲',p.m)}</span>`;const o=[p.z.length&&`全日本${p.z.length}回`,p.m.length&&`出雲${p.m.length}回`].filter(Boolean).join('、');
@@ -32,7 +44,7 @@ const FAV=favStore('newyear-fav'),tid=t=>'t:'+t.n,pid=p=>'p:'+T[p.t].n+'|'+p.n,u
 const isFav=p=>FAV.has(pid(p))||FAV.has(tid(T[p.t]))||p.u.some(u=>FAV.has(uid(u)));
 const line=(u,n,s)=>`<a class="row" href="${u}"><span><b>${h(n)}</b><small>${s}</small></span><span aria-hidden="true">›</span></a>`;
 const favs=()=>favBox(FAV.list().map(i=>{const t=T.findIndex(t=>tid(t)===i),u=U.findIndex(u=>uid(u[0])===i),p=P.find(p=>pid(p)===i);return t>=0?line('#/t/'+t,T[t].n,'チーム'):u>=0?line('#/univ/'+u,U[u][0],`大学駅伝を走った選手 ${U[u][1].length}人`):p?row(p,{team:1}):''}).join(''));
-const row=(p,o={})=>`<a class="row" href="#/p/${p.id}"><span${o.leg?` class="ly2${yomi(p)?' y':''}"`:''}>${o.leg?`<span class="legn">${p.s?p.s+'区':''}</span><span>`:''}${ym(p)}<b>${h(p.n)}</b>${favStar(pid(p))}${p.on?'<i class="tag" style="font-style:normal">当日変更</i>':''}${o.team?`<small>${h(T[p.t].n)}　${leg(p)}${age(p)?'　'+ages(p):''}</small>`:p.off||age(p)?`<small>${[p.off?'当日の変更で外れました':'',ages(p)].filter(Boolean).join('　')}</small>`:''}${hk(p,o.all)}${o.leg?'</span>':''}</span><span aria-hidden="true">›</span></a>`;
+const row=(p,o={})=>`<a class="row" href="#/p/${p.id}"><span${o.leg?` class="ly2${yomi(p)?' y':''}"`:''}>${o.leg?`<span class="legn">${p.s?p.s+'区':''}</span><span>`:''}${ym(p)}<b>${h(p.n)}</b>${favStar(pid(p))}${p.on?'<i class="tag" style="font-style:normal">当日変更</i>':''}${o.team?`<small>${h(T[p.t].n)}　${leg(p)}${age(p)?'　'+ages(p):''}</small>`:p.off||age(p)?`<small>${[p.off?'当日の変更で外れました':'',ages(p)].filter(Boolean).join('　')}</small>`:''}${rline(p)}${hk(p,o.all)}${o.leg?'</span>':''}</span><span aria-hidden="true">›</span></a>`;
 const src=(...a)=>`<p class="src">出典：${a.map(([u,n])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('、')}</p>`;
 const sT=[TBS,'TBS NEWS DIG'],sH=[HAK,'箱根駅伝公式サイト'],sZ=[ZEN,'全日本大学駅伝公式サイト'],sI=[IZU+'data/index.html','出雲駅伝公式サイト'];
 const chg=f=>{const c=CHANGES.filter(f);return c.length?`<h3 class="grade">当日の変更</h3><ul class="list">${c.map(x=>`<li>${h(x.team)} ${x.sec}区<br>${h(x.out)} から <b>${h(x.in)}</b> へ</li>`).join('')}</ul>`:''};
@@ -41,7 +53,7 @@ const n1=P.filter(p=>p.k.length).length;
 const ARN='拠点が確認できないチームは、会社などがある都道府県をのせています。';
 function topPage(){return `<header class="hero">${sun}<div><h1>ニューイヤー駅伝<br>選手ガイド</h1><p>2027年1月1日 9:15スタート</p></div></header>
  <p class="lead">第71回全日本実業団対抗駅伝競走大会に出る37チーム、${P.length}人の区間と、箱根駅伝、全日本大学駅伝、出雲駅伝での記録がわかります。箱根を走った選手は${n1}人います。</p>
- ${liveLink}
+ ${resTop()}${liveLink}
  <form class="find" onsubmit="location.hash='#/search/'+encodeURIComponent(this.q.value);return false"><input name="q" type="search" aria-label="選手やチームをさがす" placeholder="選手名、チーム、大学"><button>さがす</button></form>
  <p class="more"><a href="#/search">大学時代の記録でしぼる ›</a></p>
  ${favs()}
@@ -56,12 +68,12 @@ const LINKS=[['大会',[['ニューイヤー駅伝 公式サイト（TBS）','ht
 const linkPage=()=>`<section><h1 style="font-size:30px">リンク集</h1></section>${LINKS.map(([k,a])=>`<section><h2>${k}</h2><ul class="list">${a.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul></section>`).join('')}`;
 async function share(b){const url='https://kimagurenayatsu.github.io/hakone-guide/newyear/';try{if(navigator.share)await navigator.share({title:'ニューイヤー駅伝選手ガイド',url});else{await navigator.clipboard.writeText(url);b.textContent='リンクをコピーしました'}}catch(e){if(e.name!=='AbortError')b.textContent=url}}
 function team(t){const r=t.ps.filter(p=>p.s).sort((a,b)=>a.s-b.s),s=t.ps.filter(p=>!p.s);
- return `<header class="band"><a class="back" href="#/">‹ チームをえらぶ</a><h1>${h(t.n)}</h1><p>${h(t.note)}</p><p>${h(t.a[0])}地区　${h(t.a[2])}<small>${t.a[4]?'（会社などの所在地）':'（活動の拠点）'}</small></p>${favBtn(tid(t))}</header>
+ return `<header class="band"><a class="back" href="#/">‹ チームをえらぶ</a><h1>${h(t.n)}</h1>${rt(t)?`<p class="rb">今回の結果　<b>${rt(t)[0]?`総合${rt(t)[0]}位`:'順位なし'}</b>　${jt(rt(t)[1])}${/NGR/.test(rt(t)[2])?' <i class="nr">大会新</i>':''}</p>`:''}<p>${h(t.note)}</p><p>${h(t.a[0])}地区　${h(t.a[2])}<small>${t.a[4]?'（会社などの所在地）':'（活動の拠点）'}</small></p>${favBtn(tid(t))}</header>
  <section style="padding-top:0"><h2>区間</h2>${r.map(p=>row(p,{leg:1})).join('')}${chg(c=>c.team===t.n)}</section>
  <section><h2>補欠</h2>${s.map(p=>row(p)).join('')}<p class="src">${AGN}</p>${src(sT,sH,sZ,sI,['https://gold.jaic.org/jaic/res2027/nyeki/pcsp/rel001.html','大会の公式リスト（地区）'],[t.a[3],(t.a[4]?'所在地':'活動の拠点')])}</section>`}
 function player(p){const t=T[p.t],ids=[...new Set(p.k.map(x=>x[5]))];
  return `<header class="band"><a class="back" href="#/t/${p.t}">‹ ${h(t.n)}</a>${yomi(p)?`<p class="yk">${h(yomi(p))}</p>`:''}<h1 style="font-size:38px">${h(p.n)}</h1>${age(p)?`<p>${ages(p)}（1月3日時点）</p>`:''}${favBtn(pid(p))}</header>
- <section style="padding-top:0"><h2>今回の区間</h2>${p.s?`<p class="big"><b class="num">${p.s}区</b><a href="#/sec/${p.s}">${WAY[p.s-1][0]} ${WAY[p.s-1][1]}</a></p>`:`<p class="wait">${p.off?'当日の変更で外れました。':'補欠です。当日の変更で走ることがあります。'}</p>`}${src(...(age(p)?[sT,age(p)[1]?[AGESRC[age(p)[1]-1][1],AGESRC[age(p)[1]-1][0]+'（年齢）']:['https://www.hakone-ekiden.jp/topics/','箱根駅伝公式サイトのエントリー一覧（年齢）']]:[sT]))}</section>
+ <section style="padding-top:0"><h2>今回の区間</h2>${p.s?`<p class="big"><b class="num">${p.s}区</b><a href="#/sec/${p.s}">${WAY[p.s-1][0]} ${WAY[p.s-1][1]}</a></p>${rp(p)?`<p class="say">${rpos(rp(p))}　${jt(rp(p)[1])}${nrec(rp(p)[3])}</p>`:''}`:`<p class="wait">${p.off?'当日の変更で外れました。':'補欠です。当日の変更で走ることがあります。'}</p>`}${src(...(rp(p)?[sR]:[]),...(age(p)?[sT,age(p)[1]?[AGESRC[age(p)[1]-1][1],AGESRC[age(p)[1]-1][0]+'（年齢）']:['https://www.hakone-ekiden.jp/topics/','箱根駅伝公式サイトのエントリー一覧（年齢）']]:[sT]))}</section>
  ${p.dup?'<section><h2>大学駅伝のあしあと</h2><p class="wait">同じ名前の選手が2つの大学にいて、どちらの記録か確認できていないため、のせていません。</p></section>':foot(p)}`}
 // 大学駅伝の記録。y は大会の回を年に直す数
 const res=(x,y,m,u)=>`<li>第${x[0]}回（${x[0]+y}年） <b>${x[1]}区</b> ${x[2]?`区間${x[2]}位`:m}<br>${h(x[4])}${u?`　${h(x[3])}`:''}</li>`;
@@ -79,9 +91,9 @@ const favs7=n=>P.filter(p=>p.s===n&&isFav(p)).length;
 let only=false,reg='';
 function regs(v){reg=v;teamList()}
 const teamList=()=>{document.getElementById('tl').innerHTML=T.map((t,i)=>reg&&t.a[0]!==reg?'':`<li><a href="#/t/${i}"><b>${h(t.n)}</b><small>${h(t.a[1])}</small><small>箱根経験者 ${t.ps.filter(p=>p.k.length).length}人</small></a></li>`).join('')};
-function sec(n){const w=WAY[n-1],L=T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),K=L.filter(p=>p.k.length);
+function sec(n){const w=WAY[n-1],L=T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean).sort((a,b)=>RES?((rp(a)||[])[0]||99)-((rp(b)||[])[0]||99):0),K=L.filter(p=>p.k.length);
  return `<header class="sech"><h1>${n}区</h1><p class="big"><b class="num">${w[0]}</b><span>${w[1]}</span></p></header><div class="pick p7">${WAY.map((_,i)=>`<a href="#/sec/${i+1}" ${i+1===n?'aria-current="page"':''} aria-label="${i+1}区${favSay(favs7(i+1))}">${i+1}${favNum(favs7(i+1))}</a>`).join('')}</div>
- <section><h2>${n}区を走る選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${favFirst(only?K:L,isFav,p=>row(p,{team:1}))}${chg(c=>c.sec===n)}<p class="src">${AGN}</p>${src(sT,sH,sZ,sI)}</section>`}
+ <section><h2>${n}区を${RES?"走った":"走る"}選手</h2><label class="tgl"><input type="checkbox" ${only?'checked':''} onchange="only=this.checked;const y=scrollY;go();scrollTo(0,y)">箱根を走った選手だけ（${K.length}人）</label>${favFirst(only?K:L,isFav,p=>row(p,{team:1}))}${chg(c=>c.sec===n)}<p class="src">${AGN}</p>${src(sT,sH,sZ,sI)}</section>`}
 const U=[...new Set(P.flatMap(p=>p.u))].map(u=>[u,P.filter(p=>p.u.includes(u))]).sort((a,b)=>SEL.test(a[0])-SEL.test(b[0])||b[1].length-a[1].length);
 function univ(i){const x=U[i];if(!x)return `<section><h1 style="font-size:30px;margin-bottom:8px">大学からさがす</h1><p class="sum">箱根、全日本、出雲のどれかを走ったときの大学で分けています。</p><ul class="teams">${U.map((u,i)=>`<li><a href="#/univ/${i}"><b>${h(u[0])}</b><small>${u[1].length}人</small></a></li>`).join('')}</ul>${src(sH,sZ,sI)}</section>`;
  return `<header class="band"><a class="back" href="#/univ">‹ 大学をえらぶ</a><h1>${h(x[0])}</h1><p>${SEL.test(x[0])?'連合や選抜チームで走り、大学がわからない選手':'大学駅伝を走った選手'} ${x[1].length}人</p>${SEL.test(x[0])?'':favBtn(uid(x[0]))}</header><section style="padding-top:0">${[...x[1]].sort((a,b)=>!a.s-!b.s||a.s-b.s).map(p=>row(p,{team:1})).join('')}${src(sT,sH,sZ,sI)}</section>`}
@@ -108,7 +120,7 @@ function hits(){const k=key(F.q),r=document.getElementById('res'),c=document.get
  const ts=T.map((t,i)=>[t,i]).filter(([t])=>tq(t,k)),ps=P.filter(p=>p.q.includes(k));
  const m=ts.length||us.length?'':mo(k,P.filter(p=>!ps.includes(p)),ps.length);
  r.innerHTML=(ps.length?'':m)+(ts.map(([t,i])=>`<a class="row" href="#/t/${i}"><span><b>${h(t.n)}</b><small>チーム　${h(t.a[1])}</small></span><span aria-hidden="true">›</span></a>`).join('')+us.map(([u,i])=>`<a class="row" href="#/univ/${i}"><span><b>${h(u[0])}</b><small>大学駅伝を走った選手 ${u[1].length}人</small></span><span aria-hidden="true">›</span></a>`).join('')+ps.map(p=>row(p,{team:1})).join('')||'<p>見つかりませんでした。名字だけでもさがせます。</p>')+(ps.length?m:'')}
-const LIVE={days:[{name:'大会',at:'2027-01-01T09:15+09:00',end:'群馬県庁',legs:[[1,'9:50'],[2,'10:50'],[3,'11:35'],[4,'11:55'],[5,'12:40'],[6,'13:05'],[7,'14:00']]}],
+const LIVE={res:()=>!!RES,days:[{name:'大会',at:'2027-01-01T09:15+09:00',end:'群馬県庁',legs:[[1,'9:50'],[2,'10:50'],[3,'11:35'],[4,'11:55'],[5,'12:40'],[6,'13:05'],[7,'14:00']]}],
  go:[['ニューイヤー駅伝 公式サイト','中継するTBSの公式サイト','https://www.tbs.co.jp/newyearekiden/'],['TBS陸上のX','@athleteboo','https://x.com/athleteboo'],['日本実業団陸上競技連合','大会のあとに、公式の記録がのるサイト','http://www.jita-trackfield.jp/']],
  note:'第70回（2026年）の記録から計算し、5分きざみにしています。今回は6区と7区の距離が前回とちがうため、6区の終わりは距離で計算した時刻です。出典：<a href="http://www.jita-trackfield.jp/topics/in-p-2/" target="_blank" rel="noopener">日本実業団陸上競技連合</a>',
  fav:favs7,rows:n=>favFirst(T.map(t=>t.ps.find(p=>p.s===n)).filter(Boolean),isFav,p=>row(p,{team:1}))};
@@ -118,6 +130,7 @@ function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&dec
  if(p==='t'&&T[id])$.innerHTML=team(T[id]);else if(p==='p'&&P[id])$.innerHTML=player(P[id]);
  else if(p==='sec'){c='sec';$.innerHTML=sec(Math.min(7,Math.max(1,id)))}
  else if(p==='live'){c='live';$.innerHTML=livePage(LIVE)}
+ else if(p==='result'&&RES)$.innerHTML=resPage();
  else if(p==='links'){c='links';$.innerHTML=linkPage()}
  else if(p==='univ'){c='search';$.innerHTML=univ(id)}
  else if(p==='search'){c='search';if(v){Object.assign(F,{q:v,r:[],u:'',s:0,m:0});history.replaceState(history.state,'','#/search')}$.innerHTML=search();bind()}
