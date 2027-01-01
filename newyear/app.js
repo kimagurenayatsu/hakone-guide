@@ -26,15 +26,16 @@ const ym=p=>yomi(p)?`<small class="yomi">${h(yomi(p))}</small>`:'';
 // 大会の結果（result.js）。まだないときは、どこにも何も出さない
 const SOK='https://gold.jaic.org/jaic/res2027/nyeki/pcsp/rel001.html',sR=[SOK,'大会公式の記録速報サイト（結果）'];
 const jt=s=>{const a=s.split(':').map(Number);return a.length===3?`${a[0]}時間${a[1]}分${a[2]}秒`:a.length===2?`${a[0]}分${a[1]}秒`:h(s)};
+const hg=s=>h(s).replace('グループ','<span style="white-space:nowrap">グループ</span>');
 const rt=t=>RES&&RES.t[t.n],rp=p=>p.s&&rt(T[p.t])?rt(T[p.t])[3][p.s-1]:null,nrec=x=>/NSR/.test(x||'')?' <i class="nr">区間新</i>':'';
 const rpos=x=>x[0]===1?'<b>区間1位</b>':x[0]?`区間${x[0]}位`:'順位なし';
 const rline=p=>{const x=rp(p);return x?`<span class="rz">結果　${rpos(x)} ${jt(x[1])}${nrec(x[3])}</span>`:''};
 const rank=()=>T.map((t,i)=>[t,i,rt(t)]).filter(x=>x[2]).sort((a,b)=>(a[2][0]||99)-(b[2][0]||99));
-const rrow=([t,i,v])=>`<li${v[0]===1?' class="w"':''}><a href="#/t/${i}"><i class="num">${v[0]||'―'}</i><b>${h(t.n)}${FAV.has(tid(t))?favStar(tid(t)):''}</b><span class="num">${h(v[1]||'記録なし')}${/NGR/.test(v[2])?'<small>大会新</small>':''}</span></a></li>`;
+const rrow=([t,i,v])=>`<li${v[0]===1?' class="w"':''}><a href="#/t/${i}"><i class="num">${v[0]||'―'}</i><b>${hg(t.n)}${FAV.has(tid(t))?favStar(tid(t)):''}</b><span class="num">${h(v[1]||'記録なし')}${/NGR/.test(v[2])?'<small>大会新</small>':''}</span></a></li>`;
 const resTop=()=>RES?`<section><h2>大会の結果</h2><ol class="rk">${rank().slice(0,8).map(rrow).join('')}</ol><p class="more" style="padding:10px 0 0"><a href="#/result">全チームの順位と区間賞を見る ›</a></p></section>`:'';
 const legWin=n=>T.map(t=>t.ps.find(p=>p.s===n)).filter(p=>p&&rp(p)&&rp(p)[0]===1);
 const resPage=()=>`<section><h1 style="font-size:30px;margin-bottom:8px">大会の結果</h1><p class="more" style="padding:0"><a href="#/result" onclick="document.getElementById('kusho').scrollIntoView({behavior:'smooth'});event.stopPropagation();return false">区間賞を見る ↓</a></p><h2 style="margin-top:22px">総合順位</h2><ol class="rk">${rank().map(rrow).join('')}</ol></section>
- <section id="kusho"><h2>区間賞</h2>${WAY.map((w,i)=>legWin(i+1).map(p=>`<a class="row" href="#/p/${p.id}"><span class="ly2 y"><span class="legn">${i+1}区</span><span>${ym(p)}<b>${h(p.n)}</b>${favStar(pid(p))}<small>${h(T[p.t].n)}</small></span></span><span class="num">${jt(rp(p)[1])}${nrec(rp(p)[3])}</span></a>`).join('')).join('')}<p class="src">${h(RES.at)}に更新された公式の記録です。</p>${src(sR)}</section>`;
+ <section id="kusho"><h2>区間賞</h2>${WAY.map((w,i)=>legWin(i+1).map(p=>`<a class="row" href="#/p/${p.id}"><span class="ly2 y"><span class="legn">${i+1}区</span><span>${ym(p)}<b>${h(p.n)}</b>${favStar(pid(p))}<small>${hg(T[p.t].n)}</small></span></span><span class="num">${jt(rp(p)[1])}${nrec(rp(p)[3])}</span></a>`).join('')).join('')}<p class="src">${h(RES.at)}に更新された公式の記録です。</p>${src(sR)}</section>`;
 const leg=p=>p.s?p.s+'区':p.off?'変更で外れた':'補欠';
 const pos=x=>x[2]?x[2]===1?'<b>1位</b>':x[2]+'位':'参考';
 const hk=(p,all)=>{if(!p.u.length)return '';const ln=(t,a)=>a.length?`<br>${t} ${a.map(x=>`<span style="white-space:nowrap">${x[1]}区${pos(x)}</span>`).join('、')}`:'';if(all)return `<span class="hk">${h(p.u.map(cut).join('、'))}${ln('箱根',p.k)}${ln('全日本',p.z)}${ln('出雲',p.m)}</span>`;const o=[p.z.length&&`全日本${p.z.length}回`,p.m.length&&`出雲${p.m.length}回`].filter(Boolean).join('、');
