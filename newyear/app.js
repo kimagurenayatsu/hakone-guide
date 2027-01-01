@@ -74,7 +74,7 @@ const U=[...new Set(P.flatMap(p=>p.u))].map(u=>[u,P.filter(p=>p.u.includes(u))])
 function univ(i){const x=U[i];if(!x)return `<section><h1 style="font-size:30px;margin-bottom:8px">大学からさがす</h1><p class="sum">箱根、全日本、出雲のどれかを走ったときの大学で分けています。</p><ul class="teams">${U.map((u,i)=>`<li><a href="#/univ/${i}"><b>${h(u[0])}</b><small>${u[1].length}人</small></a></li>`).join('')}</ul>${src(sH,sZ,sI)}</section>`;
  return `<header class="band"><a class="back" href="#/univ">‹ 大学をえらぶ</a><h1>${h(x[0])}</h1><p>${SEL.test(x[0])?'連合や選抜チームで走り、大学がわからない選手':'大学駅伝を走った選手'} ${x[1].length}人</p>${SEL.test(x[0])?'':favBtn(uid(x[0]))}</header><section style="padding-top:0">${[...x[1]].sort((a,b)=>!a.s-!b.s||a.s-b.s).map(p=>row(p,{team:1})).join('')}${src(sT,sH,sZ,sI)}</section>`}
 // さがす：言葉と、大学時代の出場記録（大会、大学、区、順位）でしぼる
-const F={q:'',r:[],u:'',s:0,m:0,y:0},RACE=[['k','箱根',10],['z','全日本',8],['m','出雲',6]];
+const F={q:'',r:[],u:'',s:0,m:0},RACE=[['k','箱根',10],['z','全日本',8],['m','出雲',6]];
 const on=()=>F.r.length||F.u||F.s||F.m;
 const match=p=>{const ok=x=>(!F.u||x[3]===F.u)&&(!F.s||x[1]===F.s)&&(!F.m||x[2]&&x[2]<=F.m),has=k=>p[k].some(ok);return F.r.length?F.r.every(has):RACE.some(r=>has(r[0]))};
 const opt=(v,t,c)=>`<option value="${h(v)}"${v===c?' selected':''}>${h(t)}</option>`;
@@ -108,10 +108,9 @@ function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&dec
  else if(p==='live'){c='live';$.innerHTML=livePage(LIVE)}
  else if(p==='links'){c='links';$.innerHTML=linkPage()}
  else if(p==='univ'){c='search';$.innerHTML=univ(id)}
- else if(p==='search'){c='search';if(v){Object.assign(F,{q:v,r:[],u:'',s:0,m:0,y:0});history.replaceState(null,'','#/search')}$.innerHTML=search();bind()}
+ else if(p==='search'){c='search';if(v){Object.assign(F,{q:v,r:[],u:'',s:0,m:0});history.replaceState(history.state,'','#/search')}$.innerHTML=search();bind()}
  else $.innerHTML=topPage();
- document.querySelectorAll('.tab a').forEach(x=>x.dataset.p===c?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,c==='search'?F.y:0);
+ document.querySelectorAll('.tab a').forEach(x=>x.dataset.p===c?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);
  const H=$.querySelector('h1');document.title=($.querySelector('.hero')?'':H.innerText+'｜')+'ニューイヤー駅伝選手ガイド'}
-// 選手のページから「さがす」に戻ったとき、見ていた場所に戻す
-addEventListener('click',e=>{if(e.target.closest('#res a'))F.y=scrollY;else if(e.target.closest('.tab a'))F.y=0});
-addEventListener('hashchange',go);go();liveWatch(LIVE,go);
+// 戻ったときに、検索の言葉、しぼり込み、「箱根を走った選手だけ」も元どおりにする
+backInit({draw:go,get:()=>({F:{...F},only}),set:s=>{if(s){Object.assign(F,s.F);only=s.only}}});liveWatch(LIVE,go);

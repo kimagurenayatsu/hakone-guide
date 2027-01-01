@@ -88,8 +88,10 @@ function go(){const [,p,a]=location.hash.split('/');let v=a,c='top';try{v=a&&dec
  const id=/^\d+$/.test(v)?v:-1;
  if(p==='t'&&teams[id])$.innerHTML=team(teams[id]);else if(p==='p'&&players[id])$.innerHTML=player(players[id]);
  else if(p==='sec'){c='sec';$.innerHTML=sec(Math.min(10,Math.max(1,+v||1)))}
- else if(p==='search'){c='search';$.innerHTML=search(v||'');const q=document.getElementById('q');q.oninput=()=>hits(q.value);hits(q.value)}
+ else if(p==='search'){c='search';$.innerHTML=search(SQ??(v||''));const q=document.getElementById('q');q.oninput=()=>hits(q.value);hits(q.value)}
  else if(p==='live'){c='live';$.innerHTML=livePage(LIVE)}
  else if(p==='links'){c='links';$.innerHTML=linkp()}else $.innerHTML=topPage();
  document.querySelectorAll('.tab a').forEach(x=>x.dataset.p===c?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);const H=$.querySelector('h1');document.title=(c==='top'&&!/^[tp]$/.test(p)||$.querySelector('.hero')?'':(H&&p?H.innerText.replace(/\s+/g,' ')+'｜':''))+'箱根駅伝選手ガイド'}
-addEventListener('hashchange',go);go();liveWatch(LIVE,go);
+// 戻ったときに、検索の言葉も元どおりにする
+let SQ=null;
+backInit({draw:go,get:()=>{const q=document.getElementById('q');return {q:q?q.value:null}},set:s=>{SQ=s?s.q:null}});liveWatch(LIVE,go);
