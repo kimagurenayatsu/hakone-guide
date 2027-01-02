@@ -88,13 +88,14 @@ function prof(n){const X=k=>k/107.5*390,Y=m=>126-m*.105-(m>0?4:0);const i=n>5?10
  const path=(s,e)=>`M${X(s)} 150V${Y(at(s))}`+pt.filter(p=>p[0]>s&&p[0]<e).map(p=>`L${X(p[0])} ${Y(p[1])}`).join('')+`L${X(e)} ${Y(at(e))}V150z`;
  return `<svg viewBox="0 0 390 150" role="img" aria-label="大手町から芦ノ湖までの高低差の図"><path d="${path(0,107.5)}" fill="#27435f"/><path d="${path(a,b)}" fill="#d3222f"/><g font-family="Zen Kaku Gothic New" font-weight="700" font-size="12" fill="#14202f"><text x="8" y="104">大手町</text><text x="382" y="22" text-anchor="end">芦ノ湖</text></g></svg>`}
 // 区間の一覧の並べ替え。teams はもともと前回の順位の順（前回出ていない大学と関東学生連合は後ろ）
-let SO='rank';
+// 最初は今回の順位の順（往路はその区間を終えた順位、復路は往路の順位）
+let SO='oro';
 // leg と tot は今回の結果の順で、往路（1〜5区）だけ。oro は往路の順位の順で、復路（6〜10区）だけ。参考記録の関東学生連合は最後
 const byRes=i=>(a,n)=>a.map(p=>[(leg(p,n)||[])[i]||99,p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const SORT={leg:['今回の区間順位',byRes(1)],tot:['今回の総合順位',byRes(2)],oro:['今回の往路順位',a=>a.map(p=>[(rt(teams[p.t])||[])[0]||99,p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])],rank:['前回の順位',a=>a],ten:['1万mの速さ',a=>a.map(p=>[p.r[1]?sc(p.r[1]):1e9,p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])],kana:['あいうえお',a=>[...a].sort((x,y)=>hira(x.k).localeCompare(hira(y.k),'ja'))]};
 const SG=n=>!RS?[['rank','ten','kana']]:n<6?[['leg','tot'],['rank','ten','kana']]:[['oro','rank'],['ten','kana']];
 // その区間にない並びを選んでいたときは、近いものにする
-const so=n=>SG(n).flat().includes(SO)?SO:{tot:'oro',oro:'tot'}[SO]||'rank';
+const so=n=>[SO,SO==='oro'?'tot':'oro','rank'].find(k=>SG(n).flat().includes(k));
 const slist=n=>{const k=so(n);return favFirst(SORT[k][1](runs(n),n),isFav,p=>row(p,2,k==='ten'?`1万m ${p.r[1]||'記録なし'}`:k==='oro'?`往路 ${rt(teams[p.t])[0]?rt(teams[p.t])[0]+'位':'参考'}`:k==='tot'&&leg(p,n)?`${n}区を終えて ${leg(p,n)[2]?leg(p,n)[2]+'位':'参考'}`:''))};
 const sorter=n=>`<div class="so" role="group" aria-label="並べ替え"><small>並べ替え</small>${SG(n).map(g=>`<div>${g.map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===so(n)}" onclick="resort('${k}',${n})">${SORT[k][0]}</button>`).join('')}</div>`).join('')}</div>`;
 function resort(k,n){SO=k;document.querySelectorAll('.so button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));document.getElementById('sl').innerHTML=slist(n)}
